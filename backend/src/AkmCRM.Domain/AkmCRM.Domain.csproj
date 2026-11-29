@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="NArchitecture.Core.Persistence" />
+    <PackageReference Include="NArchitecture.Core.Security" />
+  </ItemGroup>
+</Project>

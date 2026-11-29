@@ -1,0 +1,69 @@
+using AkmCRM.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace AkmCRM.Persistence.EntityConfigurations;
+
+public class AdvanceConfiguration : IEntityTypeConfiguration<Advance>
+{
+    public void Configure(EntityTypeBuilder<Advance> builder)
+    {
+        builder.ToTable("Advances");
+        builder.Property(x => x.RequestDate).IsDate();
+        builder.Property(x => x.Explanation).HasMaxLength(100);
+        builder.HasIndex(x => x.RequestDate);
+        builder.HasOne(x => x.RequestUser).WithMany().HasForeignKey(x => x.RequestUserId);
+        builder.HasOne(x => x.ResponseUser).WithMany().HasForeignKey(x => x.ResponseUserId);
+    }
+}
+
+public class CostConfiguration : IEntityTypeConfiguration<Cost>
+{
+    public void Configure(EntityTypeBuilder<Cost> builder)
+    {
+        builder.ToTable("Costs");
+        builder.Property(x => x.RequestDate).IsDate();
+        builder.Property(x => x.Image).HasMaxLength(250);
+        builder.Property(x => x.InvoiceNumber).HasMaxLength(30);
+        builder.Property(x => x.Explanation).HasMaxLength(250);
+        builder.HasIndex(x => x.RequestDate);
+        builder.HasOne(x => x.RequestUser).WithMany().HasForeignKey(x => x.RequestUserId);
+        builder.HasOne(x => x.ResponseUser).WithMany().HasForeignKey(x => x.ResponseUserId);
+    }
+}
+
+public class DemandConfiguration : IEntityTypeConfiguration<Demand>
+{
+    public void Configure(EntityTypeBuilder<Demand> builder)
+    {
+        builder.ToTable("Demands");
+        builder.Property(x => x.RequestDate).IsDate();
+        builder.Property(x => x.Explanation).HasMaxLength(250);
+        builder.HasIndex(x => x.RequestDate);
+        builder.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne(x => x.RequestUser).WithMany().HasForeignKey(x => x.RequestUserId);
+        builder.HasOne(x => x.ResponseUser).WithMany().HasForeignKey(x => x.ResponseUserId);
+    }
+}
+
+public class PermitConfiguration : IEntityTypeConfiguration<Permit>
+{
+    public void Configure(EntityTypeBuilder<Permit> builder)
+    {
+        builder.ToTable("Permits");
+        builder.Property(x => x.Image).HasMaxLength(250);
+        builder.HasIndex(x => x.RequestDate);
+        builder.HasIndex(x => x.EndDate);
+        builder.HasOne(x => x.RequestUser).WithMany().HasForeignKey(x => x.RequestUserId);
+        builder.HasOne(x => x.ResponseUser).WithMany().HasForeignKey(x => x.ResponseUserId);
+    }
+}
+
+public class ProductConfiguration : IEntityTypeConfiguration<Product>
+{
+    public void Configure(EntityTypeBuilder<Product> builder)
+    {
+        builder.ToTable("Products");
+        builder.Property(x => x.ProductName).HasMaxLength(100);
+    }
+}

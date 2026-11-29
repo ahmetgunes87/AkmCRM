@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <NArchVersion>2.0.0</NArchVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="NArchitecture.Core.Application" Version="$(NArchVersion)" />
+    <PackageVersion Include="NArchitecture.Core.Mediator" Version="$(NArchVersion)" />
+    <PackageVersion Include="NArchitecture.Core.Persistence" Version="$(NArchVersion)" />
+    <PackageVersion Include="NArchitecture.Core.Security" Version="$(NArchVersion)" />
+    <PackageVersion Include="NArchitecture.Core.Security.WebApi.Swagger" Version="$(NArchVersion)" />
+    <PackageVersion Include="NArchitecture.Core.CrossCuttingConcerns.Exception.WebApi" Version="$(NArchVersion)" />
+    <PackageVersion Include="NArchitecture.Core.CrossCuttingConcerns.Logging.Serilog.File" Version="$(NArchVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.13" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <!-- SqlClient bağımlılığının açıklı 9.0.11 sürümünü yükseltir -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageVersion Include="ClosedXML" Version="0.105.0" />
+    <PackageVersion Include="SkiaSharp" Version="3.119.0" />
+    <PackageVersion Include="xunit.v3" Version="3.2.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+</Project>

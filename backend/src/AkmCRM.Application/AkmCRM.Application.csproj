@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="NArchitecture.Core.Application" />
+    <PackageReference Include="NArchitecture.Core.Mediator" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <ProjectReference Include="..\AkmCRM.Domain\AkmCRM.Domain.csproj" />
+  </ItemGroup>
+</Project>

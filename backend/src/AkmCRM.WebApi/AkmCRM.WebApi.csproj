@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>akmcrm-webapi</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="NArchitecture.Core.CrossCuttingConcerns.Exception.WebApi" />
+    <PackageReference Include="NArchitecture.Core.CrossCuttingConcerns.Logging.Serilog.File" />
+    <PackageReference Include="NArchitecture.Core.Security.WebApi.Swagger" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <ProjectReference Include="..\AkmCRM.Infrastructure\AkmCRM.Infrastructure.csproj" />
+    <ProjectReference Include="..\AkmCRM.Persistence\AkmCRM.Persistence.csproj" />
+  </ItemGroup>
+</Project>

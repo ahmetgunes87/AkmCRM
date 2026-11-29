@@ -1,0 +1,17 @@
+global using AkmCRM.Application.Common;
+global using AkmCRM.Application.Features.Costs;
+global using AkmCRM.Application.Features.Permits;
+global using AkmCRM.Domain;
+global using AkmCRM.Domain.Constants;
+global using AkmCRM.Domain.Entities;
+global using AkmCRM.Domain.Enums;
+global using FluentValidation;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.EntityFrameworkCore;
+global using NArchitecture.Core.Application.Pipelines.Authorization;
+global using NArchitecture.Core.Application.Pipelines.Caching;
+global using NArchitecture.Core.Application.Pipelines.Transaction;
+global using NArchitecture.Core.Application.Responses;
+global using NArchitecture.Core.Application.Rules;
+global using NArchitecture.Core.CrossCuttingConcerns.Exception.Types;
+global using NArchitecture.Core.Mediator;

@@ -1,0 +1,62 @@
+# AKM CRM
+
+| Klasör | İçerik |
+|---|---|
+| `backend/` | .NET 10 Web API, [nArchitecture.Core](https://github.com/kodlamaio-projects/nArchitecture.Core) 2.0 |
+| `frontend/` | React 19, TypeScript, Vite, Tailwind CSS |
+
+## Gereksinimler
+
+- .NET 10 SDK
+- Node.js 22 veya üzeri
+- SQL Server (mevcut `DC_AkmCRM` veritabanı)
+
+## İlk kurulum
+
+- **Mevcut veritabanı:** Yedek alın ve `backend/database/upgrade_legacy_to_narchitecture.sql` betiğini bir kez çalıştırın. Araç ve bildirim tablolarını siler, parolaları hash'ler, tabloları nArchitecture düzenine çevirir. Geri alınamaz; eski uygulama bu veritabanıyla artık çalışmaz.
+- **Boş veritabanı:** `cd backend; dotnet tool restore; dotnet ef database update -p src/AkmCRM.Persistence` (bağlantı: `AKMCRM_EF_CONNECTION` ortam değişkeni).
+
+## Geliştirme
+
+```powershell
+# API: http://localhost:5080/swagger
+cd backend
+dotnet run --project src/AkmCRM.WebApi
+
+# Arayüz: http://localhost:5173
+cd frontend
+npm install
+npm run dev
+```
+
+Bağlantı dizesi ve dosya klasörü `backend/src/AkmCRM.WebApi/appsettings.Development.json` dosyasındadır. Geliştirmede yüklenen dosyalar `backend/uploads` klasöründe tutulur; bu klasör git dışındadır.
+
+Testler: `cd backend; dotnet test`
+
+## Yetkiler
+
+Her modülün okuma, ekleme, güncelleme ve silme işlemi ayrı bir `OperationClaim`'dir (ör. `PersonnelCosts.Update`). Roller standart şablondur; kullanıcıya şablondan farklı yetki verilebilir. Rol ve yetkileri yalnızca Admin değiştirir ve değişiklik hemen etkili olur.
+
+Yeni modül eklemek için `PermissionCatalog` listesinin **sonuna** ekleyin, `XOperationClaims` sabitlerini tanımlayın ve `dotnet ef migrations add` çalıştırın.
+
+## Yayına alma
+
+```powershell
+cd frontend; npm ci; npm run build
+cd ../backend; dotnet publish src/AkmCRM.WebApi -c Release -o ../publish
+Copy-Item ../frontend/dist ../publish/wwwroot -Recurse
+```
+
+Arayüz ve API aynı adresten sunulur. Sunucuda ortam değişkenleri tanımlanmalıdır:
+
+| Değişken | Açıklama |
+|---|---|
+| `ConnectionStrings__AkmCRM` | SQL Server bağlantı dizesi |
+| `TokenOptions__SecurityKey` | En az 64 karakterlik rastgele anahtar |
+| `FileStorage__Root` | Yüklenen dosyaların klasörü (canlıdaki eski `Content/images` içeriği buraya taşınmalı) |
+
+## Mimari
+
+İstekler `Controller → Mediator → nArchitecture pipeline → Handler → Repository` yolunu izler. Yetki (`ISecuredRequest`), doğrulama, önbellek ve transaction pipeline davranışlarıyla uygulanır; iş kuralları `*BusinessRules` sınıflarındadır. Özellikler `Features/X/{Commands,Queries,Rules,Dtos,Constants}` düzenindedir.
+
+Tarihler veritabanında Türkiye saatiyle tutulur (`Clock`). Silmeler nArchitecture soft delete ile yapılır (`DeletedDate`).

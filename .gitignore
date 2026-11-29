@@ -1,0 +1,17 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+node_modules/
+dist/
+*.local
+# Çalışma zamanı günlükleri ve yüklenen dosyalar (kişisel veri)
+backend/src/AkmCRM.WebApi/logs/
+backend/uploads/
+# Dökümler, yedekler, sırlar
+/*.sql
+*.bak
+*.tar.gz
+.env
+appsettings.*.local.json

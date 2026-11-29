@@ -1,0 +1,21 @@
+namespace AkmCRM.Application.Features.Advances;
+
+public class DeleteAdvanceCommand : IRequest, ISecuredRequest
+{
+    public int Id { get; set; }
+    string[] ISecuredRequest.Roles => [MyAdvancesOperationClaims.Delete, PersonnelAdvancesOperationClaims.Delete];
+
+    public class Handler(IAdvanceRepository advances, ICurrentUser currentUser, IAuditLogger audit) : IRequestHandler<DeleteAdvanceCommand>
+    {
+        public async Task Handle(DeleteAdvanceCommand request, CancellationToken cancellationToken)
+        {
+            Advance advance = (await advances.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Avans");
+            Guard.Authorize(
+                currentUser.Has(PersonnelAdvancesOperationClaims.Delete)
+                || (advance.RequestUserId == currentUser.Id && advance.Status is null && currentUser.Has(MyAdvancesOperationClaims.Delete))
+            );
+            await advances.DeleteAsync(advance, cancellationToken: cancellationToken);
+            await audit.AddAsync($"adlı kullanıcı tarafından avans #{advance.Id} silindi.", cancellationToken: cancellationToken);
+        }
+    }
+}

@@ -1,0 +1,38 @@
+using AkmCRM.Application.Features.Users.Commands;
+using AkmCRM.Application.Features.Users.Queries;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AkmCRM.WebApi.Controllers;
+
+[Route("api/users")]
+public class UsersController : BaseController
+{
+    [HttpGet]
+    public Task<IActionResult> GetList([FromQuery] GetUsersQuery query) => Ok(query);
+
+    [HttpGet("lookup")]
+    public Task<IActionResult> Lookup([FromQuery] GetUserLookupQuery query) => Ok(query);
+
+    [HttpGet("{id:int}")]
+    public Task<IActionResult> Get(int id) => Ok(new GetUserByIdQuery { Id = id });
+
+    [HttpPost]
+    public Task<IActionResult> Create(CreateUserCommand command) => Ok(command);
+
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, UpdateUserCommand command)
+    {
+        command.Id = id;
+        return NoContent(command);
+    }
+
+    [HttpGet("{id:int}/detail")]
+    public Task<IActionResult> GetDetail(int id) => Ok(new GetUserDetailQuery { UserId = id });
+
+    [HttpPut("{id:int}/detail")]
+    public Task<IActionResult> SaveDetail(int id, SaveUserDetailCommand command)
+    {
+        command.UserId = id;
+        return NoContent(command);
+    }
+}

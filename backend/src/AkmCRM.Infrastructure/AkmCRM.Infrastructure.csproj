@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="SkiaSharp" />
+    <ProjectReference Include="..\AkmCRM.Application\AkmCRM.Application.csproj" />
+  </ItemGroup>
+</Project>
