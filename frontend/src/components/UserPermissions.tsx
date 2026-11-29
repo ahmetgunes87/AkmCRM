@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../lib/api'
 import { useAction } from '../lib/queries'
 import { PermissionMatrix, type PermissionModule } from './PermissionMatrix'
-import { Badge, Button, Card, ErrorState, Spinner } from './ui'
+import { Badge, Button, Card, Confirm, ErrorState, Spinner } from './ui'
 
 export interface Role {
   id: number
@@ -73,6 +73,17 @@ function Editor({ userId, catalog, roles, saved }: { userId: number; catalog: Pe
   )
 }
 
+function ResetOtp({ userId }: { userId: number }) {
+  const [open, setOpen] = useState(false)
+  const reset = useAction(() => api.delete(`/permissions/users/${userId}/otp`), { success: 'İki aşamalı doğrulama sıfırlandı.', onSuccess: () => setOpen(false) })
+  return (
+    <Card title="İki aşamalı doğrulama" className="mb-5" action={<Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Sıfırla</Button>}>
+      <p className="px-5 py-4 text-sm text-muted">Kullanıcı telefonunu kaybettiyse sıfırlayın; parolasıyla girip yeniden kurabilir.</p>
+      {open && <Confirm title="Doğrulamayı sıfırla" message="Kullanıcının iki aşamalı doğrulaması kapatılacak ve oturumları sonlandırılacak." confirmLabel="Sıfırla" loading={reset.isPending} onConfirm={() => reset.mutate()} onClose={() => setOpen(false)} />}
+    </Card>
+  )
+}
+
 export function UserPermissionsPanel({ userId }: { userId: number }) {
   const catalog = usePermissionCatalog()
   const roles = useRoles()
@@ -80,5 +91,5 @@ export function UserPermissionsPanel({ userId }: { userId: number }) {
   const error = catalog.error ?? roles.error ?? saved.error
   if (error) return <ErrorState error={error} />
   if (!catalog.data || !roles.data || !saved.data) return <Spinner />
-  return <Editor key={saved.dataUpdatedAt} userId={userId} catalog={catalog.data} roles={roles.data} saved={saved.data} />
+  return <><ResetOtp userId={userId} /><Editor key={saved.dataUpdatedAt} userId={userId} catalog={catalog.data} roles={roles.data} saved={saved.data} /></>
 }

@@ -9,5 +9,6 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <ProjectReference Include="..\..\src\AkmCRM.Application\AkmCRM.Application.csproj" />
     <ProjectReference Include="..\..\src\AkmCRM.Infrastructure\AkmCRM.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\AkmCRM.Persistence\AkmCRM.Persistence.csproj" />
   </ItemGroup>
 </Project>

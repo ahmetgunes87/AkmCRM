@@ -1,5 +1,8 @@
+using AkmCRM.Application.Common;
 using AkmCRM.Persistence.Contexts;
+using AkmCRM.Persistence.Maintenance;
 using AkmCRM.Persistence.Repositories;
+using AkmCRM.Persistence.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +14,8 @@ public static class PersistenceServiceRegistration
 {
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
     {
+        FieldEncryption.Configure(configuration["Encryption:Key"]);
+        services.AddScoped<ILogArchiver, LogArchiver>();
         string connectionString =
             configuration.GetConnectionString("AkmCRM")
             ?? throw new InvalidOperationException("ConnectionStrings:AkmCRM tanımlı değil.");

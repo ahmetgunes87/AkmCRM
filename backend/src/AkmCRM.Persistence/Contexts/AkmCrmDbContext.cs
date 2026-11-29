@@ -20,6 +20,8 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
     public DbSet<EmployeeOfTheMonth> EmployeeOfTheMonths => Set<EmployeeOfTheMonth>();
     public DbSet<Log> Logs => Set<Log>();
     public DbSet<OperationClaim> OperationClaims => Set<OperationClaim>();
+    public DbSet<LogArchive> LogArchives => Set<LogArchive>();
+    public DbSet<OtpAuthenticator> OtpAuthenticators => Set<OtpAuthenticator>();
     public DbSet<Permit> Permits => Set<Permit>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -45,6 +47,8 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         foreach (IMutableEntityType type in modelBuilder.Model.GetEntityTypes())
         {
+            if (!typeof(IEntityTimestamps).IsAssignableFrom(type.ClrType))
+                continue;
             // nArchitecture soft delete filtresi: !x.DeletedDate.HasValue
             ParameterExpression x = Expression.Parameter(type.ClrType);
             Expression deleted = Expression.Property(x, nameof(IEntityTimestamps.DeletedDate));

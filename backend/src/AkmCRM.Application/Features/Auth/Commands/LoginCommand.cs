@@ -2,7 +2,10 @@ using NArchitecture.Core.Application.Dtos;
 
 namespace AkmCRM.Application.Features.Auth.Commands;
 
-public class LoginCommand : IRequest<AuthResult>
+/// <summary>Result null ise parola doğrudur ve doğrulama kodu beklenmektedir.</summary>
+public record LoginResult(AuthResult? Result);
+
+public class LoginCommand : IRequest<LoginResult>
 {
     public required UserForLoginDto Login { get; set; }
 
@@ -15,10 +18,10 @@ public class LoginCommand : IRequest<AuthResult>
         }
     }
 
-    public class Handler(IUserRepository userRepository, AuthTokenService tokens, IAuditLogger audit)
-        : IRequestHandler<LoginCommand, AuthResult>
+    public class Handler(IUserRepository userRepository, AuthTokenService tokens, OtpService otp, IAuditLogger audit)
+        : IRequestHandler<LoginCommand, LoginResult>
     {
-        public async Task<AuthResult> Handle(LoginCommand request, CancellationToken cancellationToken)
+        public async Task<LoginResult> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
             string email = request.Login.Email.Trim();
             User? user = await userRepository.GetAsync(x => x.Email == email, enableTracking: false, cancellationToken: cancellationToken);
@@ -27,9 +30,18 @@ public class LoginCommand : IRequest<AuthResult>
             if (!user.IsActive)
                 throw new BusinessException("Hesabınız pasif durumdadır! Sistem yöneticinizle iletişime geçin.");
 
+            if (OtpService.IsEnabled(user))
+            {
+                if (string.IsNullOrEmpty(request.Login.AuthenticatorCode))
+                    return new LoginResult(null);
+                OtpAuthenticator authenticator = (await otp.FindAsync(user.Id, cancellationToken)).EnsureFound("Doğrulama kurulumu");
+                if (!await otp.VerifyAsync(authenticator, request.Login.AuthenticatorCode, cancellationToken))
+                    throw new BusinessException("Doğrulama kodu hatalı.");
+            }
+
             AuthResult result = await tokens.CreateAsync(user, cancellationToken);
             await audit.AddAsync("adlı kullanıcı sisteme giriş yaptı.", user.Id, cancellationToken);
-            return result;
+            return new LoginResult(result);
         }
     }
 }

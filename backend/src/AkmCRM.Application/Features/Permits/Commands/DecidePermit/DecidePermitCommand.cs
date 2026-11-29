@@ -1,3 +1,4 @@
+using AkmCRM.Application.Features.Permissions;
 namespace AkmCRM.Application.Features.Permits;
 
 public class DecidePermitCommand : IRequest, ISecuredRequest
@@ -22,7 +23,7 @@ public class DecidePermitCommand : IRequest, ISecuredRequest
         }
     }
 
-    public class Handler(IPermitRepository permits, ICurrentUser currentUser, IAuditLogger audit) : IRequestHandler<DecidePermitCommand>
+    public class Handler(IPermitRepository permits, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit) : IRequestHandler<DecidePermitCommand>
     {
         public async Task Handle(DecidePermitCommand request, CancellationToken cancellationToken)
         {
@@ -40,6 +41,7 @@ public class DecidePermitCommand : IRequest, ISecuredRequest
             permit.ResponseDate = Clock.Now;
             await permits.UpdateAsync(permit, cancellationToken);
             await audit.AddAsync($"adlı kullanıcı tarafından izin #{permit.Id} düzenlendi.", cancellationToken: cancellationToken);
+            await notifier.DecidedAsync(permit.RequestUserId, permit.Status, "izin talebi", "/permits", cancellationToken);
         }
     }
 }

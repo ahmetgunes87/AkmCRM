@@ -8,7 +8,8 @@ export type Permission = `${string}.${'Read' | 'Create' | 'Update' | 'Delete'}`
 interface AuthState {
   ready: boolean
   user: AuthUser | null
-  login: (email: string, password: string) => Promise<void>
+  /** Doğrulama kodu gerekiyorsa false döner. */
+  login: (email: string, password: string, code?: string) => Promise<boolean>
   logout: () => Promise<void>
   updateUser: (patch: Partial<AuthUser>) => void
   /** Verilen yetkilerden en az birine sahip mi? Admin her şeye yetkilidir. */
@@ -53,10 +54,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       user,
-      login: async (email, password) => {
-        const result = await api.post<AuthResponse>('/auth/login', { email, password })
+      login: async (email, password, code) => {
+        const result = await api.post<AuthResponse | { requiresCode: true }>('/auth/login', { email, password, authenticatorCode: code })
+        if ('requiresCode' in result) return false
         queryClient.clear()
         apply(result)
+        return true
       },
       logout: async () => {
         await api.post('/auth/logout').catch(() => {})

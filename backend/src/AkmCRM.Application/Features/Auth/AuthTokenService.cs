@@ -7,7 +7,7 @@ using User = AkmCRM.Domain.Entities.User;
 
 namespace AkmCRM.Application.Features.Auth;
 
-public record AuthUserDto(int Id, string FullName, string Email, string? ProfilePhoto, bool IsAdmin, IList<string> Roles, IList<string> Permissions);
+public record AuthUserDto(int Id, string FullName, string Email, string? ProfilePhoto, bool IsAdmin, bool OtpEnabled, IList<string> Roles, IList<string> Permissions);
 
 public record AuthResult(AccessToken AccessToken, AuthUserDto User, string RefreshToken, DateTime RefreshTokenExpiration);
 
@@ -27,7 +27,7 @@ public class AuthTokenService(
     {
         EffectivePermissions permissions = await permissionService.GetAsync(user.Id, cancellationToken);
         List<string> roles = await userRoleRepository.Query().Where(x => x.UserId == user.Id).Select(x => x.Role.Name).ToListAsync(cancellationToken);
-        return new AuthUserDto(user.Id, user.FullName, user.Email, user.ProfilePhoto, permissions.IsAdmin, roles, permissions.Claims.Order().ToList());
+        return new AuthUserDto(user.Id, user.FullName, user.Email, user.ProfilePhoto, permissions.IsAdmin, OtpService.IsEnabled(user), roles, permissions.Claims.Order().ToList());
     }
 
     public async Task<AuthResult> CreateAsync(User user, CancellationToken cancellationToken)

@@ -1,3 +1,4 @@
+using AkmCRM.Application.Features.Permissions;
 namespace AkmCRM.Application.Features.Advances;
 
 public class CreateAdvanceCommand : IRequest<int>, ISecuredRequest
@@ -15,7 +16,7 @@ public class CreateAdvanceCommand : IRequest<int>, ISecuredRequest
         }
     }
 
-    public class Handler(IAdvanceRepository advances, AdvanceBusinessRules rules, ICurrentUser currentUser, IAuditLogger audit)
+    public class Handler(IAdvanceRepository advances, AdvanceBusinessRules rules, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit)
         : IRequestHandler<CreateAdvanceCommand, int>
     {
         public async Task<int> Handle(CreateAdvanceCommand request, CancellationToken cancellationToken)
@@ -33,6 +34,7 @@ public class CreateAdvanceCommand : IRequest<int>, ISecuredRequest
             };
             await advances.AddAsync(advance, cancellationToken);
             await audit.AddAsync("adlı kullanıcı tarafından avans talep edildi.", cancellationToken: cancellationToken);
+            await notifier.CreatedAsync(PersonnelAdvancesOperationClaims.Update, currentUser.Id, "avans talebi", "/personnel/advances", cancellationToken);
             return advance.Id;
         }
     }

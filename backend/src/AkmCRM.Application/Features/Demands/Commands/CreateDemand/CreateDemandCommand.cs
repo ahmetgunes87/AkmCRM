@@ -1,3 +1,4 @@
+using AkmCRM.Application.Features.Permissions;
 namespace AkmCRM.Application.Features.Demands;
 
 public class CreateDemandCommand : IRequest<int>, ISecuredRequest
@@ -17,7 +18,7 @@ public class CreateDemandCommand : IRequest<int>, ISecuredRequest
         }
     }
 
-    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, IAuditLogger audit)
+    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit)
         : IRequestHandler<CreateDemandCommand, int>
     {
         public async Task<int> Handle(CreateDemandCommand request, CancellationToken cancellationToken)
@@ -34,6 +35,7 @@ public class CreateDemandCommand : IRequest<int>, ISecuredRequest
             };
             await demands.AddAsync(demand, cancellationToken);
             await audit.AddAsync("adlı kullanıcı tarafından talep girildi.", cancellationToken: cancellationToken);
+            await notifier.CreatedAsync(PersonnelDemandsOperationClaims.Update, currentUser.Id, "ürün talebi", "/personnel/demands", cancellationToken);
             return demand.Id;
         }
     }

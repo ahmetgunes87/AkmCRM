@@ -1,3 +1,4 @@
+using AkmCRM.Application.Features.Account;
 using AkmCRM.Application.Features.Permissions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -39,4 +40,8 @@ public class PermissionsController : BaseController
         command.UserId = userId;
         return NoContent(command);
     }
+
+    /// <summary>Telefonunu kaybeden kullanıcının iki aşamalı doğrulamasını sıfırlar.</summary>
+    [HttpDelete("users/{userId:int}/otp")]
+    public Task<IActionResult> ResetOtp(int userId) => NoContent(new ResetUserOtpCommand { UserId = userId });
 }

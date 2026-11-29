@@ -15,8 +15,11 @@ public class AuthController : BaseController
 
     [HttpPost("login")]
     [EnableRateLimiting("login")]
-    public async Task<IActionResult> Login(UserForLoginDto login) =>
-        Respond(await Mediator.Send(new LoginCommand { Login = login }, HttpContext.RequestAborted));
+    public async Task<IActionResult> Login(UserForLoginDto login)
+    {
+        LoginResult outcome = await Mediator.Send(new LoginCommand { Login = login }, HttpContext.RequestAborted);
+        return outcome.Result is null ? Ok(new { RequiresCode = true }) : Respond(outcome.Result);
+    }
 
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh() =>

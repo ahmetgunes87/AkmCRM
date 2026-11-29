@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { toast } from 'sonner'
 import { FileField, FormActions, PasswordField, TextField, useApiForm } from '../components/form'
+import { OtpSettings } from '../components/OtpSettings'
 import { Avatar, Card, Details, Empty, ErrorState, PageHeader, Spinner, Tabs } from '../components/ui'
 import { api, toFormData, type AuthUser } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -73,12 +74,13 @@ export function AccountPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Hesabım" />
-      <Tabs items={[{ to: '/account', label: 'Üyelik bilgilerim' }, { to: '/account/personal', label: 'Kişisel bilgilerim' }, { to: '/account/password', label: 'Parola güncelle' }]} />
+      <Tabs items={[{ to: '/account', label: 'Üyelik bilgilerim' }, { to: '/account/personal', label: 'Kişisel bilgilerim' }, { to: '/account/password', label: 'Parola güncelle' }, { to: '/account/otp', label: 'İki aşamalı doğrulama' }]} />
       <Card className="p-5 sm:p-6">
         <Routes>
           <Route index element={<ProfileForm user={user!} />} />
           <Route path="personal" element={<PersonalInformation />} />
           <Route path="password" element={<ChangePasswordForm />} />
+          <Route path="otp" element={<OtpSettings />} />
           <Route path="*" element={<Navigate to="/account" replace />} />
         </Routes>
       </Card>

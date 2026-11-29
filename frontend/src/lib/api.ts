@@ -14,6 +14,7 @@ export interface AuthUser {
   email: string
   profilePhoto: string | null
   isAdmin: boolean
+  otpEnabled: boolean
   roles: string[]
   permissions: string[]
 }

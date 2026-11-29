@@ -1,6 +1,7 @@
 using AkmCRM.Application.Features.Account;
 using AkmCRM.Application.Features.Account.Commands;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace AkmCRM.WebApi.Controllers;
 
@@ -12,6 +13,17 @@ public class AccountController : BaseController
 
     [HttpPut("profile")]
     public Task<IActionResult> UpdateProfile([FromForm] UpdateProfileCommand command) => Ok(command);
+
+    [HttpPost("otp/start")]
+    public Task<IActionResult> StartOtp() => Ok(new StartOtpCommand());
+
+    [HttpPost("otp/verify")]
+    [EnableRateLimiting("login")]
+    public Task<IActionResult> VerifyOtp(VerifyOtpCommand command) => NoContent(command);
+
+    [HttpPost("otp/disable")]
+    [EnableRateLimiting("login")]
+    public Task<IActionResult> DisableOtp(DisableOtpCommand command) => NoContent(command);
 
     [HttpGet("personal-information")]
     public Task<IActionResult> PersonalInformation() => Ok(new GetPersonalInformationQuery());

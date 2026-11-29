@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { PasswordField, TextField, useApiForm } from '../components/form'
 import { Button } from '../components/ui'
 import { useAuth } from '../lib/auth'
@@ -47,15 +47,29 @@ function Shaft() {
 
 export function LoginPage() {
   const { login } = useAuth()
-  const { form, onSubmit, submitting } = useApiForm({ email: '', password: '' }, (values) => login(values.email, values.password))
+  const [needsCode, setNeedsCode] = useState(false)
+  const { form, onSubmit, submitting } = useApiForm({ email: '', password: '', code: '' }, async (values) => {
+    const done = await login(values.email, values.password, needsCode ? values.code : undefined)
+    if (!done) setNeedsCode(true)
+  })
   return (
     <Frame>
       <h1 className="text-3xl font-semibold tracking-tight">Giriş yap</h1>
       <p className="mt-2 text-sm text-muted">AKM Teknik Muayene çalışan portalı</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
-        <TextField form={form} name="email" type="email" label="Email" required autoComplete="username" />
-        <PasswordField form={form} name="password" label="Parola" required autoComplete="current-password" />
-        <Button type="submit" loading={submitting} className="w-full">Giriş yap</Button>
+        {needsCode ? (
+          <>
+            <TextField form={form} name="code" label="Doğrulama kodu" required autoComplete="one-time-code" hint="Doğrulama uygulamanızdaki 6 haneli kod" onInput={(x) => x.replace(/\D/g, '').slice(0, 6)} />
+            <Button type="submit" loading={submitting} className="w-full">Doğrula</Button>
+            <Button variant="ghost" className="w-full" onClick={() => { setNeedsCode(false); form.reset() }}>Geri dön</Button>
+          </>
+        ) : (
+          <>
+            <TextField form={form} name="email" type="email" label="Email" required autoComplete="username" />
+            <PasswordField form={form} name="password" label="Parola" required autoComplete="current-password" />
+            <Button type="submit" loading={submitting} className="w-full">Giriş yap</Button>
+          </>
+        )}
       </form>
     </Frame>
   )

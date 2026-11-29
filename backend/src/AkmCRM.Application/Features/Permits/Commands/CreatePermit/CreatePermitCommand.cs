@@ -1,3 +1,4 @@
+using AkmCRM.Application.Features.Permissions;
 namespace AkmCRM.Application.Features.Permits;
 
 public class CreatePermitCommand : IRequest<int>, ISecuredRequest
@@ -21,7 +22,7 @@ public class CreatePermitCommand : IRequest<int>, ISecuredRequest
         }
     }
 
-    public class Handler(IPermitRepository permits, PermitBusinessRules rules, IFileStorage storage, ICurrentUser currentUser, IAuditLogger audit)
+    public class Handler(IPermitRepository permits, PermitBusinessRules rules, IFileStorage storage, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit)
         : IRequestHandler<CreatePermitCommand, int>
     {
         public async Task<int> Handle(CreatePermitCommand request, CancellationToken cancellationToken)
@@ -48,6 +49,7 @@ public class CreatePermitCommand : IRequest<int>, ISecuredRequest
                 permit.Image = await storage.SaveDocumentAsync(request.Image!, $"{StorageFolders.Reports}/{currentUser.Id}", cancellationToken);
             await permits.AddAsync(permit, cancellationToken);
             await audit.AddAsync("adlı kullanıcı tarafından izin talep edildi.", cancellationToken: cancellationToken);
+            await notifier.CreatedAsync(PersonnelPermitsOperationClaims.Update, currentUser.Id, "izin talebi", "/personnel/permits", cancellationToken);
             return permit.Id;
         }
     }

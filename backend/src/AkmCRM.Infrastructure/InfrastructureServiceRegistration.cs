@@ -11,6 +11,10 @@ public static class InfrastructureServiceRegistration
         string root = configuration["FileStorage:Root"] ?? throw new InvalidOperationException("FileStorage:Root tanımlı değil.");
         services.AddSingleton<IFileStorage>(new LocalFileStorage(Path.GetFullPath(root, contentRoot)));
         services.AddSingleton<IExcelExporter, ClosedXmlExporter>();
+        services.AddSingleton<EmailQueue>();
+        services.AddSingleton<IEmailQueue>(x => x.GetRequiredService<EmailQueue>());
+        services.AddHostedService(x => x.GetRequiredService<EmailQueue>());
+        services.AddHostedService<LogArchiveWorker>();
         return services;
     }
 }

@@ -14,6 +14,7 @@
 ## İlk kurulum
 
 - **Mevcut veritabanı:** Yedek alın ve `backend/database/upgrade_legacy_to_narchitecture.sql` betiğini bir kez çalıştırın. Araç ve bildirim tablolarını siler, parolaları hash'ler, tabloları nArchitecture düzenine çevirir. Geri alınamaz; eski uygulama bu veritabanıyla artık çalışmaz.
+- Ardından `dotnet ef database update` ile sonraki migration'ları uygulayın ve hassas alanları `dotnet run --project src/AkmCRM.WebApi -- encrypt-data` ile şifreleyin.
 - **Boş veritabanı:** `cd backend; dotnet tool restore; dotnet ef database update -p src/AkmCRM.Persistence` (bağlantı: `AKMCRM_EF_CONNECTION` ortam değişkeni).
 
 ## Geliştirme
@@ -53,7 +54,15 @@ Arayüz ve API aynı adresten sunulur. Sunucuda ortam değişkenleri tanımlanma
 |---|---|
 | `ConnectionStrings__AkmCRM` | SQL Server bağlantı dizesi |
 | `TokenOptions__SecurityKey` | En az 64 karakterlik rastgele anahtar |
+| `Encryption__Key` | 32 baytlık base64 şifreleme anahtarı. **Kaybedilirse TC, IBAN, maaş ve doğrulama anahtarları geri getirilemez**; yedeklerden ayrı saklayın. Geliştirmede `dotnet user-secrets` içindedir. |
+| `App__Url` | E-postalardaki bağlantıların adresi |
+| `MailSettings__Server`, `__Port`, `__SenderEmail`, `__UserName`, `__Password` | SMTP; boşsa e-posta gönderilmez |
+| `LogArchive__KeepDays` | Logların arşivlenmeden tutulacağı gün (varsayılan 365, 0 kapalı) |
 | `FileStorage__Root` | Yüklenen dosyaların klasörü (canlıdaki eski `Content/images` içeriği buraya taşınmalı) |
+
+## Yedekleme
+
+`backend/database/backup.ps1` doğrulanmış yedek alır ve 14 günden eski kendi yedeklerini siler. `-Register` günlük Windows görevi oluşturur, `-Unregister` kaldırır. Yedekler aynı disktedir; ayrıca başka bir ortama kopyalayın.
 
 ## Mimari
 

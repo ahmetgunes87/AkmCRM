@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using NArchitecture.Core.Application.Pipelines;
 using NArchitecture.Core.Application.Rules;
 using NArchitecture.Core.Mediator.DependencyInjection;
+using NArchitecture.Core.Security.OtpAuthenticator;
+using NArchitecture.Core.Security.OtpAuthenticator.OtpNet;
 
 namespace AkmCRM.Application;
 
@@ -33,6 +35,9 @@ public static class ApplicationServiceRegistration
         services.AddMemoryCache();
         services.AddScoped<PermissionService>();
         services.AddScoped<AuthTokenService>();
+        services.AddScoped<RequestNotifier>();
+        services.AddScoped<IOtpAuthenticatorHelper, OtpNetOtpAuthenticatorHelper>();
+        services.AddScoped<OtpService>();
         return services;
     }
 }

@@ -1,3 +1,4 @@
+using AkmCRM.Application.Features.Permissions;
 namespace AkmCRM.Application.Features.Demands;
 
 /// <summary>Talebi yanıtlar; onaylanırsa ürün stoğunu aynı transaction içinde düşer.</summary>
@@ -20,7 +21,7 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
         }
     }
 
-    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, IAuditLogger audit)
+    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit)
         : IRequestHandler<DecideDemandCommand>
     {
         public async Task Handle(DecideDemandCommand request, CancellationToken cancellationToken)
@@ -50,6 +51,7 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
             demand.ResponseDate = Clock.Now;
             await demands.UpdateAsync(demand, cancellationToken);
             await audit.AddAsync($"adlı kullanıcı tarafından talep #{demand.Id} düzenlendi.", cancellationToken: cancellationToken);
+            await notifier.DecidedAsync(demand.RequestUserId, demand.Status, "ürün talebi", "/demands", cancellationToken);
         }
     }
 }

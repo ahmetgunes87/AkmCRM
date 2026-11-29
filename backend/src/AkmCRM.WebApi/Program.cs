@@ -7,6 +7,8 @@ using AkmCRM.Application.Common;
 using AkmCRM.Application.Features.Auth;
 using AkmCRM.Infrastructure;
 using AkmCRM.Persistence;
+using AkmCRM.Persistence.Contexts;
+using AkmCRM.Persistence.Security;
 using AkmCRM.WebApi;
 using AkmCRM.WebApi.Middleware;
 using Microsoft.AspNetCore.Authentication;
@@ -96,6 +98,15 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 WebApplication app = builder.Build();
+
+// Tek seferlik bakım: dotnet run -- encrypt-data
+if (args.Contains("encrypt-data"))
+{
+    using IServiceScope scope = app.Services.CreateScope();
+    int count = await DataEncryptor.RunAsync(scope.ServiceProvider.GetRequiredService<AkmCrmDbContext>());
+    Console.WriteLine($"{count} kullanıcının hassas alanları şifrelendi.");
+    return;
+}
 
 app.UseForwardedHeaders();
 if (app.Environment.IsDevelopment())

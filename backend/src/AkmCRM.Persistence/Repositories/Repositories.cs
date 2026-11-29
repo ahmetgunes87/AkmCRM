@@ -30,6 +30,7 @@ public class DistrictRepository(AkmCrmDbContext c) : AkmRepository<District, int
 public class EmployeeOfTheMonthRepository(AkmCrmDbContext c) : AkmRepository<EmployeeOfTheMonth, int>(c), IEmployeeOfTheMonthRepository;
 public class LogRepository(AkmCrmDbContext c) : AkmRepository<Log, long>(c), ILogRepository;
 public class OperationClaimRepository(AkmCrmDbContext c) : AkmRepository<OperationClaim, int>(c), IOperationClaimRepository;
+public class OtpAuthenticatorRepository(AkmCrmDbContext c) : AkmRepository<OtpAuthenticator, int>(c), IOtpAuthenticatorRepository;
 public class PermitRepository(AkmCrmDbContext c) : AkmRepository<Permit, int>(c), IPermitRepository;
 public class ProductRepository(AkmCrmDbContext c) : AkmRepository<Product, int>(c), IProductRepository;
 public class RefreshTokenRepository(AkmCrmDbContext c) : AkmRepository<RefreshToken, Guid>(c), IRefreshTokenRepository;

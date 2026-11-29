@@ -1,5 +1,6 @@
 using AkmCRM.Application.Features.Permissions;
 using AkmCRM.Domain.Entities;
+using AkmCRM.Persistence.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -27,12 +28,13 @@ public class UserDetailConfiguration : IEntityTypeConfiguration<UserDetail>
     {
         builder.ToTable("UserDetails");
         builder.Property(x => x.Id).HasColumnName("UserId").ValueGeneratedNever();
-        builder.Property(x => x.IdentityNumber).HasMaxLength(11);
+        builder.Property(x => x.IdentityNumber).HasMaxLength(200).HasConversion(FieldEncryption.Text);
         builder.Property(x => x.School).HasMaxLength(100);
         builder.Property(x => x.Job).HasMaxLength(100);
         builder.Property(x => x.Position).HasMaxLength(100);
         builder.Property(x => x.Phone).HasMaxLength(20);
-        builder.Property(x => x.Iban).HasMaxLength(32);
+        builder.Property(x => x.Iban).HasMaxLength(200).HasConversion(FieldEncryption.Text);
+        builder.Property(x => x.Salary).HasColumnType("nvarchar(200)").HasConversion(FieldEncryption.Money);
         builder.Property(x => x.DateOfBirth).IsDate();
         builder.Property(x => x.StartDateOfWork).IsDate();
         builder.Property(x => x.EndDateOfWork).IsDate();
