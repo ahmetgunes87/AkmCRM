@@ -19,7 +19,7 @@ public class CreateEmployeeOfTheMonthCommand : IRequest<int>, ISecuredRequest
         }
     }
 
-    public class Handler(IEmployeeOfTheMonthRepository employees, IUserRepository users, IFileStorage storage, ICurrentUser currentUser, IAuditLogger audit)
+    public class Handler(IEmployeeOfTheMonthRepository employees, IUserRepository users, IFileStorage storage, ICurrentUser currentUser, NotificationService notifications, IAuditLogger audit)
         : IRequestHandler<CreateEmployeeOfTheMonthCommand, int>
     {
         public async Task<int> Handle(CreateEmployeeOfTheMonthCommand request, CancellationToken cancellationToken)
@@ -35,6 +35,7 @@ public class CreateEmployeeOfTheMonthCommand : IRequest<int>, ISecuredRequest
                 Image = await storage.SaveImageAsync(request.Image!, StorageFolders.Employees, 1000, 800, cancellationToken),
             };
             await employees.AddAsync(item, cancellationToken);
+            await notifications.EmployeeSelectedAsync(item, cancellationToken);
             await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı eklendi.", cancellationToken: cancellationToken);
             return item.Id;
         }

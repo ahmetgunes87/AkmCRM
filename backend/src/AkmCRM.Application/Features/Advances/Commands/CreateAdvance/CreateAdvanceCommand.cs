@@ -16,7 +16,7 @@ public class CreateAdvanceCommand : IRequest<int>, ISecuredRequest
         }
     }
 
-    public class Handler(IAdvanceRepository advances, AdvanceBusinessRules rules, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit)
+    public class Handler(IAdvanceRepository advances, AdvanceBusinessRules rules, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit, AuditLabels labels)
         : IRequestHandler<CreateAdvanceCommand, int>
     {
         public async Task<int> Handle(CreateAdvanceCommand request, CancellationToken cancellationToken)
@@ -33,7 +33,7 @@ public class CreateAdvanceCommand : IRequest<int>, ISecuredRequest
                 Explanation = request.Explanation,
             };
             await advances.AddAsync(advance, cancellationToken);
-            await audit.AddAsync("adlı kullanıcı tarafından avans talep edildi.", cancellationToken: cancellationToken);
+            await audit.AddAsync($"adlı kullanıcı tarafından avans {await labels.ForAsync(advance, cancellationToken)} talep edildi.", cancellationToken: cancellationToken);
             await notifier.CreatedAsync(PersonnelAdvancesOperationClaims.Update, currentUser.Id, "avans talebi", "/personnel/advances", cancellationToken);
             return advance.Id;
         }

@@ -19,6 +19,7 @@ const PersonnelAdvances = page(() => import('./pages/Advances'), 'PersonnelAdvan
 const MyDemands = page(() => import('./pages/Demands'), 'MyDemandsPage')
 const PersonnelDemands = page(() => import('./pages/Demands'), 'PersonnelDemandsPage')
 const Products = page(() => import('./pages/Products'), 'ProductsPage')
+const Municipalities = page(() => import('./pages/Municipalities'), 'MunicipalitiesPage')
 const ScanDatas = page(() => import('./pages/ScanDatas'), 'ScanDatasPage')
 const ScanDataForm = page(() => import('./pages/ScanDatas'), 'ScanDataFormPage')
 const Roles = page(() => import('./pages/Roles'), 'RolesPage')
@@ -29,6 +30,7 @@ const Employees = page(() => import('./pages/MonthlyImages'), 'EmployeesPage')
 const Collections = page(() => import('./pages/MonthlyImages'), 'CollectionsPage')
 const Tickets = page(() => import('./pages/Tickets'), 'TicketsPage')
 const TicketDetail = page(() => import('./pages/Tickets'), 'TicketDetailPage')
+const Notifications = page(() => import('./pages/Notifications'), 'NotificationsPage')
 const Logs = page(() => import('./pages/Logs'), 'LogsPage')
 
 
@@ -51,6 +53,7 @@ export function App() {
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="account/*" element={<Account />} />
+          <Route path="notifications" element={<Notifications />} />
           <Route path="permits" element={guard(['MyPermits.Read'], <MyPermits />)} />
           <Route path="costs" element={guard(['MyCosts.Read'], <MyCosts />)} />
           <Route path="advances" element={guard(['MyAdvances.Read'], <MyAdvances />)} />
@@ -61,6 +64,7 @@ export function App() {
           <Route path="personnel/advances" element={guard(['PersonnelAdvances.Read'], <PersonnelAdvances />)} />
           <Route path="personnel/demands" element={guard(['PersonnelDemands.Read'], <PersonnelDemands />)} />
           <Route path="products" element={guard(['Products.Read'], <Products />)} />
+          <Route path="municipalities" element={guard(['Municipalities.Read'], <Municipalities />)} />
           <Route path="scan-datas" element={guard(['ScanDatas.Read', 'AllScanDatas.Read'], <ScanDatas />)} />
           <Route path="scan-datas/:id" element={guard(['ScanDatas.Create', 'ScanDatas.Update', 'AllScanDatas.Update'], <ScanDataForm />)} />
           <Route path="users" element={guard(['Users.Read'], <Users />)} />

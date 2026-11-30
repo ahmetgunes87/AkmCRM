@@ -21,7 +21,7 @@ public class UpdateEmployeeOfTheMonthCommand : IRequest, ISecuredRequest
         }
     }
 
-    public class Handler(IEmployeeOfTheMonthRepository employees, IUserRepository users, IFileStorage storage, IAuditLogger audit)
+    public class Handler(IEmployeeOfTheMonthRepository employees, IUserRepository users, IFileStorage storage, NotificationService notifications, IAuditLogger audit)
         : IRequestHandler<UpdateEmployeeOfTheMonthCommand>
     {
         public async Task Handle(UpdateEmployeeOfTheMonthCommand request, CancellationToken cancellationToken)
@@ -37,11 +37,17 @@ public class UpdateEmployeeOfTheMonthCommand : IRequest, ISecuredRequest
                 oldImage = item.Image;
                 item.Image = await storage.SaveImageAsync(request.Image, StorageFolders.Employees, 1000, 800, cancellationToken);
             }
+            bool changed = item.UserId != request.UserId || item.Year != request.Year || item.Month != request.Month;
             item.UserId = request.UserId;
             item.Year = request.Year;
             item.Month = request.Month;
             await employees.UpdateAsync(item, cancellationToken);
             storage.Delete(StorageFolders.Employees, oldImage);
+            if (changed)
+            {
+                await notifications.WithdrawAsync(NotificationType.EmployeeOfTheMonth, item.Id, cancellationToken);
+                await notifications.EmployeeSelectedAsync(item, cancellationToken);
+            }
             await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı güncellendi.", cancellationToken: cancellationToken);
         }
     }

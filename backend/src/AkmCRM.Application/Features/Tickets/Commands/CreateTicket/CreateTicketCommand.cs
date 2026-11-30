@@ -28,6 +28,7 @@ public class CreateTicketCommand : IRequest<int>, ISecuredRequest, ITransactiona
         IUserRepository users,
         IRoleRepository roles,
         ICurrentUser currentUser,
+        NotificationService notifications,
         IAuditLogger audit
     ) : IRequestHandler<CreateTicketCommand, int>
     {
@@ -54,6 +55,8 @@ public class CreateTicketCommand : IRequest<int>, ISecuredRequest, ITransactiona
                 new TicketMessage { TicketId = ticket.Id, UserId = currentUser.Id, Message = request.Message, MessageDate = now },
                 cancellationToken
             );
+            string requester = await users.Query().Where(x => x.Id == currentUser.Id).Select(x => x.FullName).FirstAsync(cancellationToken);
+            await notifications.TicketAssignedAsync(ticket, requester, cancellationToken);
             await audit.AddAsync($"adlı kullanıcı tarafından #{ticket.Subject} konu başlıklı destek talebi açıldı.", cancellationToken: cancellationToken);
             return ticket.Id;
         }

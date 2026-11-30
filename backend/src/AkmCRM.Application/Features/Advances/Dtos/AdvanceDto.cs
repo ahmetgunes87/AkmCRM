@@ -15,6 +15,9 @@ public class AdvanceDto
     public string? ResponseMessage { get; set; }
     public bool? Status { get; set; }
 
+    /// <summary>Kaydın sürümü; düzenleme ve karar isteklerinde geri gönderilir.</summary>
+    public DateTime? Version { get; set; }
+
     internal static readonly Expression<Func<Advance, AdvanceDto>> Projection = x => new AdvanceDto
     {
         Id = x.Id,
@@ -27,5 +30,6 @@ public class AdvanceDto
         ResponseDate = x.ResponseDate,
         ResponseMessage = x.ResponseMessage,
         Status = x.Status,
+        Version = x.UpdatedDate,
     };
 }

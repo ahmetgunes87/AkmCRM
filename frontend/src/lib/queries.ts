@@ -21,19 +21,22 @@ export interface Enums {
   dataTypes: LookupItem[]
   months: LookupItem[]
   priorities: LookupItem[]
-  municipalities: (LookupItem & { isCancelled: boolean })[]
 }
 
 const static_ = { staleTime: 60 * 60_000 }
 const emptyEnums: Enums = {
   permitTypes: [], costTypes: [], vatRates: [], tagColors: [], experiences: [], dataTypes: [], months: [],
-  priorities: [], municipalities: [],
+  priorities: [],
 }
 
 export const useEnums = () => useQuery({ queryKey: ['enums'], queryFn: () => api.get<Enums>('/lookups/enums'), ...static_ }).data ?? emptyEnums
 export const nameOf = (items: LookupItem[], id?: number | null) => items.find((x) => x.id === id)?.name ?? '-'
 
 export const useCities = () => useQuery({ queryKey: ['cities'], queryFn: () => api.get<LookupItem[]>('/lookups/cities'), ...static_ }).data ?? []
+/** Belediye tanımlarken kullanılan tüm iller. */
+export const useAllCities = () => useQuery({ queryKey: ['cities', 'all'], queryFn: () => api.get<LookupItem[]>('/lookups/cities', { all: true }), ...static_ }).data ?? []
+export const useMunicipalities = (enabled = true) =>
+  useQuery({ queryKey: ['municipalities', 'lookup'], queryFn: () => api.get<{ townId: number; name: string; status: boolean }[]>('/lookups/municipalities'), enabled, staleTime: 5 * 60_000 }).data ?? []
 export const useTowns = (cityId: number) =>
   useQuery({ queryKey: ['towns', cityId], queryFn: () => api.get<LookupItem[]>(`/lookups/cities/${cityId}/towns`), enabled: cityId > 0, ...static_ }).data ?? []
 export const useDistricts = (townId: number) =>
@@ -84,14 +87,19 @@ export function useAction<V = void, R = unknown>(
   options: { invalidate?: string[]; success?: string; onSuccess?: (result: R) => void; silentError?: boolean },
 ) {
   const client = useQueryClient()
+  const refresh = () => {
+    for (const key of [...(options.invalidate ?? []), 'dashboard']) void client.invalidateQueries({ queryKey: [key] })
+  }
   return useMutation({
     mutationFn: run,
     onSuccess: (result) => {
-      for (const key of [...(options.invalidate ?? []), 'dashboard']) void client.invalidateQueries({ queryKey: [key] })
+      refresh()
       if (options.success) toast.success(options.success)
       options.onSuccess?.(result)
     },
     onError: (error) => {
+      // Kayıt başkası tarafından değiştirilmiş: yeniden açıldığında güncel hali görünsün.
+      if (error instanceof ApiError && error.status === 409) refresh()
       if (!options.silentError) showError(error)
     },
   })

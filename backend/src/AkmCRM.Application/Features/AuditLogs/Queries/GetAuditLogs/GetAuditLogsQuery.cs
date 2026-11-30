@@ -15,7 +15,7 @@ public class GetAuditLogsQuery : PagedQuery, IRequest<GetListResponse<AuditLogDt
                 query = query.Where(x => x.Text.Contains(request.Search) || x.User.FullName.Contains(request.Search));
             return query
                 .OrderByDescending(x => x.Id)
-                .Select(x => new AuditLogDto(x.Id, x.UserId, x.User.FullName, x.Text, x.Date, !x.Text.Contains(DeleteAuditLogsCommand.DeletionText)))
+                .Select(x => new AuditLogDto(x.Id, x.UserId, x.User.FullName, x.Text, x.Date))
                 .ToListResponseAsync(request, cancellationToken);
         }
     }

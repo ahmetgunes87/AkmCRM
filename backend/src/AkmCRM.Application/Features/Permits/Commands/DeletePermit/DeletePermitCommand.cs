@@ -5,7 +5,7 @@ public class DeletePermitCommand : IRequest, ISecuredRequest
     public int Id { get; set; }
     string[] ISecuredRequest.Roles => [MyPermitsOperationClaims.Delete, PersonnelPermitsOperationClaims.Delete];
 
-    public class Handler(IPermitRepository permits, ICurrentUser currentUser, IAuditLogger audit) : IRequestHandler<DeletePermitCommand>
+    public class Handler(IPermitRepository permits, ICurrentUser currentUser, IAuditLogger audit, AuditLabels labels) : IRequestHandler<DeletePermitCommand>
     {
         public async Task Handle(DeletePermitCommand request, CancellationToken cancellationToken)
         {
@@ -15,7 +15,7 @@ public class DeletePermitCommand : IRequest, ISecuredRequest
                 || (permit.RequestUserId == currentUser.Id && permit.Status is null && currentUser.Has(MyPermitsOperationClaims.Delete))
             );
             await permits.DeleteAsync(permit, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından izin talebi #{permit.Id} silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync($"adlı kullanıcı tarafından izin talebi {await labels.ForAsync(permit, cancellationToken)} silindi.", cancellationToken: cancellationToken);
         }
     }
 }

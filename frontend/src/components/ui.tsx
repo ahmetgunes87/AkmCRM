@@ -278,6 +278,18 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, dim }: {
   )
 }
 
+export function SearchInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <label className="relative min-w-52 flex-1 sm:max-w-xs">
+      <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+      <input
+        type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder="Ara" aria-label="Ara"
+        className="h-10 w-full rounded-lg border border-line bg-surface pr-3 pl-9 text-sm placeholder:text-muted"
+      />
+    </label>
+  )
+}
+
 export function ListCard<T>({ list, columns, rowKey, onRowClick, toolbar, empty, searchable = true }: {
   list: ListState<T>; columns: Column<T>[]; rowKey: (row: T) => string | number; onRowClick?: (row: T) => void
   toolbar?: ReactNode; empty: string; searchable?: boolean
@@ -288,15 +300,7 @@ export function ListCard<T>({ list, columns, rowKey, onRowClick, toolbar, empty,
     <Card>
       {(searchable || toolbar) && (
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
-          {searchable && (
-            <label className="relative min-w-52 flex-1 sm:max-w-xs">
-              <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-              <input
-                type="search" value={list.search} onChange={(event) => list.setSearch(event.target.value)} placeholder="Ara" aria-label="Ara"
-                className="h-10 w-full rounded-lg border border-line bg-surface pr-3 pl-9 text-sm placeholder:text-muted"
-              />
-            </label>
-          )}
+          {searchable && <SearchInput value={list.search} onChange={list.setSearch} />}
           {toolbar}
         </div>
       )}

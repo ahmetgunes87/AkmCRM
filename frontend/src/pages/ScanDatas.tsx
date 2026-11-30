@@ -8,7 +8,7 @@ import { Button, Card, Confirm, cx, Details, ErrorState, IconButton, ListCard, M
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { fmtDate, fmtDateTime, toDateInput } from '../lib/format'
-import { nameOf, useAction, useCities, useDistricts, useEnums, useList, useTowns, useUserLookup } from '../lib/queries'
+import { nameOf, useAction, useCities, useDistricts, useEnums, useList, useMunicipalities, useTowns, useUserLookup } from '../lib/queries'
 
 interface ScanData {
   id: number
@@ -51,6 +51,7 @@ export function ScanDatasPage() {
   const enums = useEnums()
   const all = can('AllScanDatas.Read')
   const users = useUserLookup({ scanUsersOnly: true }, all)
+  const municipalities = useMunicipalities(all)
   const list = useList<ScanData>('scan-datas', '/scan-datas')
   const [selected, setSelected] = useState<ScanData>()
   const [deleting, setDeleting] = useState<ScanData>()
@@ -63,7 +64,7 @@ export function ScanDatasPage() {
       <ListCard list={list} rowKey={(x) => x.id} onRowClick={setSelected} empty={all ? 'Tarama verisi yok' : 'Bugün henüz veri girmediniz'}
         toolbar={all && (
           <>
-            <MultiSelect label="Belediye" options={enums.municipalities.map((x) => ({ ...x, muted: x.isCancelled }))} value={(filters.townIds as number[]) ?? []} onChange={(townIds) => setFilters({ townIds })} />
+            <MultiSelect label="Belediye" options={municipalities.map((x) => ({ id: x.townId, name: x.name, muted: !x.status }))} value={(filters.townIds as number[]) ?? []} onChange={(townIds) => setFilters({ townIds })} />
             <MultiSelect label="Personel" options={users.map((x) => ({ id: x.id, name: x.fullName, muted: !x.isActive }))} value={(filters.userIds as number[]) ?? []} onChange={(userIds) => setFilters({ userIds })} />
             <MultiSelect label="Etiket" options={enums.tagColors} value={(filters.tagColors as number[]) ?? []} onChange={(tagColors) => setFilters({ tagColors })} />
             <DateRange start={(filters.startDate as string) ?? ''} end={(filters.endDate as string) ?? ''} onChange={(startDate, endDate) => setFilters({ startDate, endDate })} />

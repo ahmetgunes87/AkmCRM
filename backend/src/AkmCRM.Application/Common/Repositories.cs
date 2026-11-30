@@ -12,6 +12,8 @@ public interface IDemandRepository : IAsyncRepository<Demand, int>;
 public interface IDistrictRepository : IAsyncRepository<District, int>;
 public interface IEmployeeOfTheMonthRepository : IAsyncRepository<EmployeeOfTheMonth, int>;
 public interface ILogRepository : IAsyncRepository<Log, long>;
+public interface IMunicipalityRepository : IAsyncRepository<Municipality, int>;
+public interface INotificationRepository : IAsyncRepository<Notification, int>;
 public interface IOperationClaimRepository : IAsyncRepository<OperationClaim, int>;
 public interface IOtpAuthenticatorRepository : IAsyncRepository<OtpAuthenticator, int>;
 public interface IPasswordResetTokenRepository : IAsyncRepository<PasswordResetToken, Guid>;

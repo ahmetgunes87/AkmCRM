@@ -61,9 +61,11 @@ namespace AkmCRM.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool?>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("UpdatedDate")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -251,9 +253,11 @@ namespace AkmCRM.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool?>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("UpdatedDate")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Vat")
@@ -311,9 +315,11 @@ namespace AkmCRM.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool?>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("UpdatedDate")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -462,6 +468,96 @@ namespace AkmCRM.Persistence.Migrations
                     b.HasIndex("Date");
 
                     b.ToTable("LogArchives", (string)null);
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.Municipality", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("TownId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TownId")
+                        .IsUnique()
+                        .HasFilter("[DeletedDate] IS NULL");
+
+                    b.ToTable("Municipality", (string)null);
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ReadDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RelatedId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "RelatedId");
+
+                    b.HasIndex("UserId", "ReadDate");
+
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.OperationClaim", b =>
@@ -877,6 +973,54 @@ namespace AkmCRM.Persistence.Migrations
                             Id = 64,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "AuditLogs.Delete"
+                        },
+                        new
+                        {
+                            Id = 65,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "MyPermits.Update"
+                        },
+                        new
+                        {
+                            Id = 66,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "MyCosts.Update"
+                        },
+                        new
+                        {
+                            Id = 67,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "MyAdvances.Update"
+                        },
+                        new
+                        {
+                            Id = 68,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "MyDemands.Update"
+                        },
+                        new
+                        {
+                            Id = 69,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Municipalities.Read"
+                        },
+                        new
+                        {
+                            Id = 70,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Municipalities.Create"
+                        },
+                        new
+                        {
+                            Id = 71,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Municipalities.Update"
+                        },
+                        new
+                        {
+                            Id = 72,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Municipalities.Delete"
                         });
                 });
 
@@ -1009,12 +1153,14 @@ namespace AkmCRM.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<bool?>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("TaskDate")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("UpdatedDate")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -2974,6 +3120,28 @@ namespace AkmCRM.Persistence.Migrations
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.Log", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.Municipality", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.Town", "Town")
+                        .WithMany()
+                        .HasForeignKey("TownId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Town");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.Notification", b =>
                 {
                     b.HasOne("AkmCRM.Domain.Entities.User", "User")
                         .WithMany()

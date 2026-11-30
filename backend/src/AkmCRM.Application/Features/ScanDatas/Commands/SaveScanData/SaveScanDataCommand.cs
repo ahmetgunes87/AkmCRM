@@ -69,7 +69,7 @@ public class SaveScanDataCommand : IRequest<long>, ISecuredRequest
             else
                 await scans.UpdateAsync(item, cancellationToken);
             await audit.AddAsync(
-                isNew ? "adlı kullanıcı tarafından tarama verisi eklendi." : $"adlı kullanıcı tarafından tarama verisi #{item.Id} güncellendi.",
+                $"adlı kullanıcı tarafından tarama verisi {AuditLabels.For(item)} {(isNew ? "eklendi" : "güncellendi")}.",
                 cancellationToken: cancellationToken
             );
             return item.Id;

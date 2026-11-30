@@ -31,6 +31,13 @@ public class AdvancesController : BaseController
         return NoContent(command);
     }
 
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, UpdateMyAdvanceCommand command)
+    {
+        command.Id = id;
+        return NoContent(command);
+    }
+
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteAdvanceCommand { Id = id });
 }
@@ -60,6 +67,13 @@ public class CostsController : BaseController
         return NoContent(command);
     }
 
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, [FromForm] UpdateMyCostCommand command)
+    {
+        command.Id = id;
+        return NoContent(command);
+    }
+
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteCostCommand { Id = id });
 }
@@ -84,6 +98,13 @@ public class DemandsController : BaseController
 
     [HttpPut("{id:int}/decision")]
     public Task<IActionResult> Decide(int id, DecideDemandCommand command)
+    {
+        command.Id = id;
+        return NoContent(command);
+    }
+
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, UpdateMyDemandCommand command)
     {
         command.Id = id;
         return NoContent(command);
@@ -119,6 +140,13 @@ public class PermitsController : BaseController
 
     [HttpPut("{id:int}/decision")]
     public Task<IActionResult> Decide(int id, DecidePermitCommand command)
+    {
+        command.Id = id;
+        return NoContent(command);
+    }
+
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, [FromForm] UpdateMyPermitCommand command)
     {
         command.Id = id;
         return NoContent(command);

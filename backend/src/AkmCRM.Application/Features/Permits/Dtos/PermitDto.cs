@@ -19,6 +19,9 @@ public class PermitDto
     public string? ResponseMessage { get; set; }
     public bool? Status { get; set; }
 
+    /// <summary>Kaydın sürümü; düzenleme ve karar isteklerinde geri gönderilir.</summary>
+    public DateTime? Version { get; set; }
+
     internal static readonly Expression<Func<Permit, PermitDto>> Projection = x => new PermitDto
     {
         Id = x.Id,
@@ -35,5 +38,6 @@ public class PermitDto
         TaskDate = x.TaskDate,
         ResponseMessage = x.ResponseMessage,
         Status = x.Status,
+        Version = x.UpdatedDate,
     };
 }

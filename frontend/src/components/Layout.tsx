@@ -1,10 +1,11 @@
 import {
-  Award, Banknote, CalendarDays, CalendarRange, ChartColumn, ChevronDown, ClipboardList, HandCoins, LayoutDashboard, LifeBuoy, LogOut,
+  Award, Banknote, Bell, CalendarDays, CalendarRange, ChartColumn, ChevronDown, ClipboardList, HandCoins, Landmark, LayoutDashboard, LifeBuoy, LogOut,
   Megaphone, Menu, Moon, Package, ReceiptText, ScanLine, ScrollText, ShieldCheck, ShoppingBasket, Sun, UserRound, Users, WalletCards, X, type LucideIcon,
 } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth, type Permission } from '../lib/auth'
+import { CountBadge, NotificationBell, useUnreadCount } from './Notifications'
 import { Avatar, cx, IconButton, Spinner } from './ui'
 
 interface Item {
@@ -19,6 +20,7 @@ const groups: { label?: string; items: Item[] }[] = [
   {
     items: [
       { to: '/', label: 'Kontrol Paneli', icon: LayoutDashboard, end: true },
+      { to: '/notifications', label: 'Bildirimler', icon: Bell },
       { to: '/tickets', label: 'Destek', icon: LifeBuoy, any: ['Tickets.Read', 'AllTickets.Read'] },
     ],
   },
@@ -52,6 +54,7 @@ const groups: { label?: string; items: Item[] }[] = [
       { to: '/users', label: 'Kullanıcılar', icon: Users, any: ['Users.Read'] },
       { to: '/roles', label: 'Roller', icon: ShieldCheck, any: 'admin' },
       { to: '/products', label: 'Ürünler', icon: Package, any: ['Products.Read'] },
+      { to: '/municipalities', label: 'Belediyeler', icon: Landmark, any: ['Municipalities.Read'] },
       { to: '/announcements', label: 'Duyurular', icon: Megaphone, any: ['Announcements.Read'] },
       { to: '/employees', label: 'Ayın Elemanları', icon: Award, any: ['EmployeesOfTheMonth.Read'] },
       { to: '/collections', label: 'Tahsilat Verileri', icon: ChartColumn, any: ['CollectionDatas.Read'] },
@@ -62,6 +65,7 @@ const groups: { label?: string; items: Item[] }[] = [
 
 function Sidebar() {
   const { can, user } = useAuth()
+  const unread = useUnreadCount()
   return (
     <div className="flex h-full flex-col bg-rail text-slate-200">
       <Link to="/" className="flex h-16 shrink-0 items-center gap-3 px-5">
@@ -79,6 +83,7 @@ function Sidebar() {
                 <NavLink key={to} to={to} end={end}
                   className={({ isActive }) => cx('mb-0.5 flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors', isActive ? 'bg-white/12 font-medium text-white' : 'text-slate-300 hover:bg-white/6 hover:text-white')}>
                   <Icon size={18} strokeWidth={1.75} /> {label}
+                  {to === '/notifications' && <CountBadge count={unread} className="ml-auto" />}
                 </NavLink>
               ))}
             </div>
@@ -152,7 +157,7 @@ export function Layout() {
       )}
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-line bg-surface px-4 sm:px-6">
         <IconButton label="Menüyü aç" className="lg:invisible" onClick={() => setOpen(true)}><Menu size={20} /></IconButton>
-        <div className="flex items-center gap-1"><ThemeToggle /><UserMenu /></div>
+        <div className="flex items-center gap-1"><ThemeToggle /><NotificationBell /><UserMenu /></div>
       </header>
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6"><Suspense fallback={<Spinner />}><Outlet /></Suspense></main>
     </div>

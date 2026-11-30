@@ -5,7 +5,7 @@ public class DeleteTicketCommand : IRequest, ISecuredRequest, ITransactionalRequ
     public int Id { get; set; }
     string[] ISecuredRequest.Roles => [TicketsOperationClaims.Delete, AllTicketsOperationClaims.Delete];
 
-    public class Handler(ITicketRepository tickets, ITicketMessageRepository messages, TicketBusinessRules rules, IAuditLogger audit)
+    public class Handler(ITicketRepository tickets, ITicketMessageRepository messages, TicketBusinessRules rules, NotificationService notifications, IAuditLogger audit)
         : IRequestHandler<DeleteTicketCommand>
     {
         public async Task Handle(DeleteTicketCommand request, CancellationToken cancellationToken)
@@ -17,6 +17,7 @@ public class DeleteTicketCommand : IRequest, ISecuredRequest, ITransactionalRequ
             List<TicketMessage> items = await messages.Query().Where(x => x.TicketId == ticket.Id).ToListAsync(cancellationToken);
             await messages.DeleteRangeAsync(items, cancellationToken: cancellationToken);
             await tickets.DeleteAsync(ticket, cancellationToken: cancellationToken);
+            await notifications.WithdrawAsync(NotificationType.TicketAssigned, ticket.Id, cancellationToken);
             await audit.AddAsync($"adlı kullanıcı tarafından #{ticket.Subject} konu başlıklı destek talebi silindi.", cancellationToken: cancellationToken);
         }
     }

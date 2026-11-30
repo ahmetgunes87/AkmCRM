@@ -23,6 +23,16 @@ public class District : Entity<int>
     public Town Town { get; set; } = null!;
 }
 
+/// <summary>Tarama yapılan belediye. Tarama verileri ilçe (TownId) üzerinden eşleşir; bir ilçenin tek belediyesi olur.</summary>
+public class Municipality : Entity<int>
+{
+    public int TownId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public bool Status { get; set; }
+
+    public Town Town { get; set; } = null!;
+}
+
 public class ScanData : Entity<long>
 {
     public int CityId { get; set; }

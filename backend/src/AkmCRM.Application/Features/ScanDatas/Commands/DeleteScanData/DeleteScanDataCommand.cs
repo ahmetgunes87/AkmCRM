@@ -12,7 +12,7 @@ public class DeleteScanDataCommand : IRequest, ISecuredRequest
             await rules.CurrentUserCanAccess(request.Id, ScanDatasOperationClaims.Delete, AllScanDatasOperationClaims.Delete, cancellationToken);
             ScanData item = (await scans.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Tarama verisi");
             await scans.DeleteAsync(item, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından tarama verisi #{item.Id} silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync($"adlı kullanıcı tarafından tarama verisi {AuditLabels.For(item)} silindi.", cancellationToken: cancellationToken);
         }
     }
 }

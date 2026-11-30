@@ -19,6 +19,9 @@ public class CostDto
     public DateTime? ResponseDate { get; set; }
     public bool? Status { get; set; }
 
+    /// <summary>Kaydın sürümü; düzenleme ve karar isteklerinde geri gönderilir.</summary>
+    public DateTime? Version { get; set; }
+
     internal static readonly Expression<Func<Cost, CostDto>> Projection = x => new CostDto
     {
         Id = x.Id,
@@ -35,5 +38,6 @@ public class CostDto
         ResponseUserFullName = x.ResponseUser!.FullName,
         ResponseDate = x.ResponseDate,
         Status = x.Status,
+        Version = x.UpdatedDate,
     };
 }

@@ -5,6 +5,7 @@ using AkmCRM.Application.Features.CollectionDatas;
 using AkmCRM.Application.Features.Dashboard;
 using AkmCRM.Application.Features.Demands;
 using AkmCRM.Application.Features.EmployeesOfTheMonth;
+using AkmCRM.Application.Features.Municipalities;
 using AkmCRM.Application.Features.Products;
 using AkmCRM.Application.Features.ScanDatas;
 using AkmCRM.Application.Features.Tickets;
@@ -27,10 +28,10 @@ public static class PermissionCatalog
         new(DashboardTotalsOperationClaims.Section, "Kontrol paneli toplamları", "Genel", [R]),
         new(TicketsOperationClaims.Section, "Destek", "Genel", [R, C, U, D]),
         new(AllTicketsOperationClaims.Section, "Tüm personel destekleri", "Genel", [R, U, D]),
-        new(MyPermitsOperationClaims.Section, "İzinlerim", "Benim", [R, C, D]),
-        new(MyCostsOperationClaims.Section, "Masraflarım", "Benim", [R, C, D]),
-        new(MyAdvancesOperationClaims.Section, "Avanslarım", "Benim", [R, C, D]),
-        new(MyDemandsOperationClaims.Section, "Taleplerim", "Benim", [R, C, D]),
+        new(MyPermitsOperationClaims.Section, "İzinlerim", "Benim", [R, C, U, D]),
+        new(MyCostsOperationClaims.Section, "Masraflarım", "Benim", [R, C, U, D]),
+        new(MyAdvancesOperationClaims.Section, "Avanslarım", "Benim", [R, C, U, D]),
+        new(MyDemandsOperationClaims.Section, "Taleplerim", "Benim", [R, C, U, D]),
         new(PersonnelPermitsOperationClaims.Section, "Personel izinleri", "Personel", [R, U, D]),
         new(PermitTableOperationClaims.Section, "Personel izin tablosu", "Personel", [R]),
         new(PersonnelCostsOperationClaims.Section, "Personel masrafları", "Personel", [R, U, D]),
@@ -41,6 +42,7 @@ public static class PermissionCatalog
         new(UsersOperationClaims.Section, "Kullanıcılar", "Yönetim", [R, C, U, D]),
         new(UserDetailsOperationClaims.Section, "Kullanıcı kişisel bilgileri", "Yönetim", [R, U]),
         new(ProductsOperationClaims.Section, "Ürünler", "Yönetim", [R, C, U, D]),
+        new(MunicipalitiesOperationClaims.Section, "Belediyeler", "Yönetim", [R, C, U, D]),
         new(AnnouncementsOperationClaims.Section, "Duyurular", "Yönetim", [R, C, U, D]),
         new(EmployeesOfTheMonthOperationClaims.Section, "Ayın elemanları", "Yönetim", [R, C, U, D]),
         new(CollectionDatasOperationClaims.Section, "Tahsilat verileri", "Yönetim", [R, C, U, D]),
@@ -55,6 +57,14 @@ public static class PermissionCatalog
         ProductsOperationClaims.Delete,
         UsersOperationClaims.Delete,
         AuditLogsOperationClaims.Delete,
+        MyPermitsOperationClaims.Update,
+        MyCostsOperationClaims.Update,
+        MyAdvancesOperationClaims.Update,
+        MyDemandsOperationClaims.Update,
+        MunicipalitiesOperationClaims.Read,
+        MunicipalitiesOperationClaims.Create,
+        MunicipalitiesOperationClaims.Update,
+        MunicipalitiesOperationClaims.Delete,
     ];
 
     public static readonly IReadOnlyList<string> Claims =

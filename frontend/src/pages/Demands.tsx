@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { DecisionField, FormActions, MultiSelect, SelectField, TextArea, TextField, useApiForm } from '../components/form'
 import { PersonnelFilters } from '../components/PersonnelFilters'
@@ -20,6 +20,7 @@ interface Demand {
   responseMessage: string | null
   responseDate: string | null
   status: boolean | null
+  version: string | null
 }
 
 const columns: Column<Demand>[] = [
@@ -30,17 +31,20 @@ const columns: Column<Demand>[] = [
   { header: 'Durum', cell: (x) => <StatusBadge status={x.status} /> },
 ]
 
-function CreateDemand({ onClose }: { onClose: () => void }) {
+function DemandForm({ item, onClose }: { item?: Demand; onClose: () => void }) {
   const products = useActiveProducts()
-  const save = useAction((body: object) => api.post('/demands', body), { invalidate: ['demands'], success: 'Talebiniz gönderildi.', onSuccess: onClose, silentError: true })
-  const { form, onSubmit, submitting } = useApiForm({ productId: null as number | null, amount: 1, explanation: '' }, (values) => save.mutateAsync(values))
+  // Talepteki ürün pasifleşmiş olsa da seçili kalabilsin.
+  const options = item && !products.some((x) => x.id === item.productId) ? [{ id: item.productId, name: item.productName }, ...products] : products
+  const save = useAction((body: object) => (item ? api.put(`/demands/${item.id}`, body) : api.post('/demands', body)), { invalidate: ['demands'], success: item ? 'Talebiniz güncellendi.' : 'Talebiniz gönderildi.', onSuccess: onClose, silentError: true })
+  const { form, onSubmit, submitting } = useApiForm({ productId: (item?.productId ?? null) as number | null, amount: item?.amount ?? 1, explanation: item?.explanation ?? '' }, (values) => save.mutateAsync({ ...values, version: item?.version }))
   return (
-    <Modal title="Ürün talep et" onClose={onClose}>
+    <Modal title={item ? 'Talebi düzenle' : 'Ürün talep et'} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <SelectField form={form} name="productId" label="Ürün" required options={products} />
+        {item?.status === false && <p className="rounded-lg bg-warn-soft px-3.5 py-2.5 text-sm text-warn-ink sm:col-span-2">Bu talep reddedilmişti. Kaydettiğinizde yeniden onaya gönderilir.</p>}
+        <SelectField form={form} name="productId" label="Ürün" required options={options} />
         <TextField form={form} name="amount" type="number" label="Adet" required />
         <TextArea form={form} name="explanation" label="Açıklama" required />
-        <FormActions submitting={submitting} onCancel={onClose} label="Talebi gönder" />
+        <FormActions submitting={submitting} onCancel={onClose} label={item ? 'Kaydet' : 'Talebi gönder'} />
       </form>
     </Modal>
   )
@@ -51,7 +55,7 @@ function DecideForm({ demand, onClose }: { demand: Demand; onClose: () => void }
   const options = products.some((x) => x.id === demand.productId) ? products : [{ id: demand.productId, name: demand.productName }, ...products]
   const save = useAction((body: object) => api.put(`/demands/${demand.id}/decision`, body), { invalidate: ['demands', 'products'], success: 'Talep düzenlendi.', onSuccess: onClose, silentError: true })
   const { form, onSubmit, submitting } = useApiForm(
-    { productId: demand.productId as number | null, amount: demand.amount, responseMessage: demand.responseMessage ?? '', status: demand.status }, (values) => save.mutateAsync(values))
+    { productId: demand.productId as number | null, amount: demand.amount, responseMessage: demand.responseMessage ?? '', status: demand.status }, (values) => save.mutateAsync({ ...values, version: demand.version }))
   return (
     <form onSubmit={onSubmit} className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2" noValidate>
       <SelectField form={form} name="productId" label="Ürün" required options={options} />
@@ -79,16 +83,19 @@ function DemandModal({ demand, personnel, onClose }: { demand: Demand; personnel
 export function MyDemandsPage() {
   const { can } = useAuth()
   const list = useList<Demand>('demands', '/demands/mine')
-  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Demand | 'new'>()
   const [selected, setSelected] = useState<Demand>()
   const [deleting, setDeleting] = useState<Demand>()
   const remove = useAction((id: number) => api.delete(`/demands/${id}`), { invalidate: ['demands'], success: 'Talep silindi.', onSuccess: () => setDeleting(undefined) })
   return (
     <>
-      <PageHeader title="Taleplerim" actions={can('MyDemands.Create') && <Button icon={<Plus size={17} />} onClick={() => setCreating(true)}>Ürün talep et</Button>} />
+      <PageHeader title="Taleplerim" actions={can('MyDemands.Create') && <Button icon={<Plus size={17} />} onClick={() => setEditing('new')}>Ürün talep et</Button>} />
       <ListCard list={list} rowKey={(x) => x.id} onRowClick={setSelected} empty="Henüz talebiniz yok"
-        columns={[...columns, { header: '', align: 'right', cell: (x) => x.status === null && can('MyDemands.Delete') && <IconButton label="Sil" onClick={() => setDeleting(x)}><Trash2 size={17} /></IconButton> }]} />
-      {creating && <CreateDemand onClose={() => setCreating(false)} />}
+        columns={[...columns, { header: '', align: 'right', className: 'whitespace-nowrap', cell: (x) => (<>
+          {x.status !== true && can('MyDemands.Update') && <IconButton label="Düzenle" onClick={() => setEditing(x)}><Pencil size={17} /></IconButton>}
+          {x.status === null && can('MyDemands.Delete') && <IconButton label="Sil" onClick={() => setDeleting(x)}><Trash2 size={17} /></IconButton>}
+        </>) }]} />
+      {editing && <DemandForm item={editing === 'new' ? undefined : editing} onClose={() => setEditing(undefined)} />}
       {selected && <DemandModal demand={selected} onClose={() => setSelected(undefined)} />}
       {deleting && <Confirm title="Talebi sil" message={`${deleting.productName} talebi silinecek.`} loading={remove.isPending} onConfirm={() => remove.mutate(deleting.id)} onClose={() => setDeleting(undefined)} />}
     </>

@@ -11,7 +11,6 @@ interface Log {
   userFullName: string
   text: string
   date: string
-  canDelete: boolean
 }
 
 export function LogsPage() {
@@ -27,7 +26,7 @@ export function LogsPage() {
     },
   })
   const deletable = can('AuditLogs.Delete')
-  const pageIds = list.page?.items.filter((x) => x.canDelete).map((x) => x.id) ?? []
+  const pageIds = list.page?.items.map((x) => x.id) ?? []
   const allSelected = pageIds.length > 0 && pageIds.every((x) => selected.includes(x))
   const toggle = (ids: number[], checked: boolean) => setSelected((current) => [...current.filter((x) => !ids.includes(x)), ...(checked ? ids : [])].slice(0, 200))
 
@@ -40,8 +39,7 @@ export function LogsPage() {
     columns.unshift({
       header: '', className: 'w-10',
       cell: (x) => (
-        <input type="checkbox" aria-label={`#${x.id} seç`} className="size-4 accent-(--brand)" disabled={!x.canDelete} title={x.canDelete ? undefined : 'Log silme kayıtları silinemez'}
-          checked={selected.includes(x.id)} onChange={(event) => toggle([x.id], event.target.checked)} />
+        <input type="checkbox" aria-label={`#${x.id} seç`} className="size-4 accent-(--brand)" checked={selected.includes(x.id)} onChange={(event) => toggle([x.id], event.target.checked)} />
       ),
     })
 
@@ -58,7 +56,7 @@ export function LogsPage() {
           </Button>
         </>
       )} />
-      {confirming && <Confirm title="Logları sil" message={`${selected.length} log kaydı silinecek. Silme işlemi sizin adınızla loglanır ve bu kayıt silinemez.`} loading={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirming(false)} />}
+      {confirming && <Confirm title="Logları sil" message={`${selected.length} log kaydı silinecek.`} loading={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirming(false)} />}
     </>
   )
 }

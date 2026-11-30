@@ -33,6 +33,17 @@ public class DistrictConfiguration : IEntityTypeConfiguration<District>
     }
 }
 
+public class MunicipalityConfiguration : IEntityTypeConfiguration<Municipality>
+{
+    public void Configure(EntityTypeBuilder<Municipality> builder)
+    {
+        builder.ToTable("Municipality");
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.HasIndex(x => x.TownId).IsUnique().HasFilter("[DeletedDate] IS NULL");
+        builder.HasOne(x => x.Town).WithMany().HasForeignKey(x => x.TownId);
+    }
+}
+
 public class ScanDataConfiguration : IEntityTypeConfiguration<ScanData>
 {
     public void Configure(EntityTypeBuilder<ScanData> builder)

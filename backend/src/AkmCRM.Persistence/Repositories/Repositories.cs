@@ -29,6 +29,8 @@ public class DemandRepository(AkmCrmDbContext c) : AkmRepository<Demand, int>(c)
 public class DistrictRepository(AkmCrmDbContext c) : AkmRepository<District, int>(c), IDistrictRepository;
 public class EmployeeOfTheMonthRepository(AkmCrmDbContext c) : AkmRepository<EmployeeOfTheMonth, int>(c), IEmployeeOfTheMonthRepository;
 public class LogRepository(AkmCrmDbContext c) : AkmRepository<Log, long>(c), ILogRepository;
+public class MunicipalityRepository(AkmCrmDbContext c) : AkmRepository<Municipality, int>(c), IMunicipalityRepository;
+public class NotificationRepository(AkmCrmDbContext c) : AkmRepository<Notification, int>(c), INotificationRepository;
 public class OperationClaimRepository(AkmCrmDbContext c) : AkmRepository<OperationClaim, int>(c), IOperationClaimRepository;
 public class OtpAuthenticatorRepository(AkmCrmDbContext c) : AkmRepository<OtpAuthenticator, int>(c), IOtpAuthenticatorRepository;
 public class PasswordResetTokenRepository(AkmCrmDbContext c) : AkmRepository<PasswordResetToken, Guid>(c), IPasswordResetTokenRepository;

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { FileText, Plus, Trash2 } from 'lucide-react'
+import { FileText, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { DecisionField, FileField, FormActions, MultiSelect, SelectField, TextArea, TextField, useApiForm } from '../components/form'
 import { PermitBar } from '../components/PermitBar'
@@ -25,6 +25,7 @@ export interface Permit {
   taskDate: string | null
   responseMessage: string | null
   status: boolean | null
+  version: string | null
 }
 export interface PermitSummary {
   remainingAnnualLeaveDays: number
@@ -46,22 +47,26 @@ function usePermitColumns(): Column<Permit>[] {
   ]
 }
 
-function CreatePermit({ onClose }: { onClose: () => void }) {
+function PermitForm({ item, onClose }: { item?: Permit; onClose: () => void }) {
   const enums = useEnums()
-  const save = useAction((body: FormData) => api.post('/permits', body), { invalidate: ['permits'], success: 'İzin talebiniz gönderildi.', onSuccess: onClose, silentError: true })
+  const save = useAction((body: FormData) => (item ? api.put(`/permits/${item.id}`, body) : api.post('/permits', body)), { invalidate: ['permits'], success: item ? 'İzin talebiniz güncellendi.' : 'İzin talebiniz gönderildi.', onSuccess: onClose, silentError: true })
   const { form, onSubmit, submitting } = useApiForm(
-    { permitType: null as number | null, startDate: '', endDate: '', requestMessage: '', image: undefined as FileList | undefined },
-    (values) => save.mutateAsync(toFormData(values.permitType === REPORT_TYPE ? values : { ...values, image: undefined })),
+    {
+      permitType: (item?.permitType ?? null) as number | null, startDate: toDateTimeInput(item?.startDate), endDate: toDateTimeInput(item?.endDate),
+      requestMessage: item?.requestMessage ?? '', image: undefined as FileList | undefined,
+    },
+    (values) => save.mutateAsync(toFormData({ ...values, version: item?.version, ...(values.permitType !== REPORT_TYPE && { image: undefined }) })),
   )
   return (
-    <Modal title="İzin talep et" onClose={onClose}>
+    <Modal title={item ? 'İzin talebini düzenle' : 'İzin talep et'} onClose={onClose}>
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
+        {item?.status === false && <p className="rounded-lg bg-warn-soft px-3.5 py-2.5 text-sm text-warn-ink sm:col-span-2">Bu talep reddedilmişti. Kaydettiğinizde yeniden onaya gönderilir.</p>}
         <SelectField form={form} name="permitType" label="İzin tipi" required options={enums.permitTypes} className="sm:col-span-2" />
-        {form.watch('permitType') === REPORT_TYPE && <FileField form={form} name="image" label="Rapor dosyası" required accept="image/jpeg,image/png,application/pdf" hint="JPG, PNG veya PDF, en fazla 10 MB" className="sm:col-span-2" />}
+        {form.watch('permitType') === REPORT_TYPE && <FileField form={form} name="image" label="Rapor dosyası" required={!item?.image} accept="image/jpeg,image/png,application/pdf" hint={item?.image ? 'Yeni dosya seçmezseniz mevcut rapor korunur.' : 'JPG, PNG veya PDF, en fazla 10 MB'} className="sm:col-span-2" />}
         <TextField form={form} name="startDate" type="datetime-local" label="Başlangıç" required />
         <TextField form={form} name="endDate" type="datetime-local" label="Bitiş" required />
         <TextArea form={form} name="requestMessage" label="Talep mesajı" className="sm:col-span-2" />
-        <div className="sm:col-span-2"><FormActions submitting={submitting} onCancel={onClose} label="Talebi gönder" /></div>
+        <div className="sm:col-span-2"><FormActions submitting={submitting} onCancel={onClose} label={item ? 'Kaydet' : 'Talebi gönder'} /></div>
       </form>
     </Modal>
   )
@@ -75,7 +80,7 @@ function DecideForm({ permit, onClose }: { permit: Permit; onClose: () => void }
       permitType: permit.permitType as number | null, startDate: toDateTimeInput(permit.startDate), endDate: toDateTimeInput(permit.endDate),
       taskDate: toDateTimeInput(permit.taskDate), responseMessage: permit.responseMessage ?? '', status: permit.status,
     },
-    (values) => save.mutateAsync({ ...values, taskDate: values.taskDate || null }),
+    (values) => save.mutateAsync({ ...values, taskDate: values.taskDate || null, version: permit.version }),
   )
   return (
     <form onSubmit={onSubmit} className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2" noValidate>
@@ -112,17 +117,20 @@ export function MyPermitsPage() {
   const list = useList<Permit>('permits', '/permits/mine')
   const summary = useQuery({ queryKey: ['permits', 'summary'], queryFn: () => api.get<PermitSummary>('/permits/summary') })
   const columns = usePermitColumns()
-  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Permit | 'new'>()
   const [selected, setSelected] = useState<Permit>()
   const [deleting, setDeleting] = useState<Permit>()
   const remove = useAction((id: number) => api.delete(`/permits/${id}`), { invalidate: ['permits'], success: 'İzin talebi silindi.', onSuccess: () => setDeleting(undefined) })
   return (
     <>
-      <PageHeader title="İzinlerim" actions={can('MyPermits.Create') && <Button icon={<Plus size={17} />} onClick={() => setCreating(true)}>İzin talep et</Button>}
+      <PageHeader title="İzinlerim" actions={can('MyPermits.Create') && <Button icon={<Plus size={17} />} onClick={() => setEditing('new')}>İzin talep et</Button>}
         description={summary.data && <>Kalan yıllık izin hakkınız: <strong className="text-ink">{summary.data.remainingAnnualLeaveDays} gün</strong></>} />
       <ListCard list={list} rowKey={(x) => x.id} onRowClick={setSelected} empty="Henüz izin talebiniz yok"
-        columns={[...columns, { header: '', align: 'right', cell: (x) => x.status === null && can('MyPermits.Delete') && <IconButton label="Sil" onClick={() => setDeleting(x)}><Trash2 size={17} /></IconButton> }]} />
-      {creating && <CreatePermit onClose={() => setCreating(false)} />}
+        columns={[...columns, { header: '', align: 'right', className: 'whitespace-nowrap', cell: (x) => (<>
+          {x.status !== true && can('MyPermits.Update') && <IconButton label="Düzenle" onClick={() => setEditing(x)}><Pencil size={17} /></IconButton>}
+          {x.status === null && can('MyPermits.Delete') && <IconButton label="Sil" onClick={() => setDeleting(x)}><Trash2 size={17} /></IconButton>}
+        </>) }]} />
+      {editing && <PermitForm item={editing === 'new' ? undefined : editing} onClose={() => setEditing(undefined)} />}
       {selected && <PermitModal permit={selected} onClose={() => setSelected(undefined)} />}
       {deleting && <Confirm title="İzin talebini sil" message="Bu talep silinecek." loading={remove.isPending} onConfirm={() => remove.mutate(deleting.id)} onClose={() => setDeleting(undefined)} />}
     </>

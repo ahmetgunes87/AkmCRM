@@ -17,6 +17,9 @@ public class DemandDto
     public DateTime? ResponseDate { get; set; }
     public bool? Status { get; set; }
 
+    /// <summary>Kaydın sürümü; düzenleme ve karar isteklerinde geri gönderilir.</summary>
+    public DateTime? Version { get; set; }
+
     internal static readonly Expression<Func<Demand, DemandDto>> Projection = x => new DemandDto
     {
         Id = x.Id,
@@ -31,5 +34,6 @@ public class DemandDto
         ResponseMessage = x.ResponseMessage,
         ResponseDate = x.ResponseDate,
         Status = x.Status,
+        Version = x.UpdatedDate,
     };
 }

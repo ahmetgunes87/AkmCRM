@@ -4,6 +4,7 @@ using AkmCRM.Application.Features.CollectionDatas;
 using AkmCRM.Application.Features.Dashboard;
 using AkmCRM.Application.Features.EmployeesOfTheMonth;
 using AkmCRM.Application.Features.Files;
+using AkmCRM.Application.Features.Municipalities;
 using AkmCRM.Application.Features.Products;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
@@ -105,6 +106,30 @@ public class ProductsController : BaseController
 
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteProductCommand { Id = id });
+}
+
+[Route("api/municipalities")]
+public class MunicipalitiesController : BaseController
+{
+    [HttpGet]
+    public Task<IActionResult> GetList() => Ok(new GetMunicipalitiesQuery());
+
+    [HttpPost]
+    public Task<IActionResult> Create(SaveMunicipalityCommand command)
+    {
+        command.Id = 0;
+        return Ok(command);
+    }
+
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, SaveMunicipalityCommand command)
+    {
+        command.Id = id;
+        return Ok(command);
+    }
+
+    [HttpDelete("{id:int}")]
+    public Task<IActionResult> Delete(int id) => NoContent(new DeleteMunicipalityCommand { Id = id });
 }
 
 [Route("api/audit-logs")]

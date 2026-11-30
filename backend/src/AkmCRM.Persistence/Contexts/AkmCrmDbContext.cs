@@ -19,6 +19,8 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
     public DbSet<District> Districts => Set<District>();
     public DbSet<EmployeeOfTheMonth> EmployeeOfTheMonths => Set<EmployeeOfTheMonth>();
     public DbSet<Log> Logs => Set<Log>();
+    public DbSet<Municipality> Municipalities => Set<Municipality>();
+    public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<OperationClaim> OperationClaims => Set<OperationClaim>();
     public DbSet<LogArchive> LogArchives => Set<LogArchive>();
     public DbSet<OtpAuthenticator> OtpAuthenticators => Set<OtpAuthenticator>();

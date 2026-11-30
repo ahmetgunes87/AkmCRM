@@ -14,11 +14,7 @@ public class GetEnumsQuery : IRequest<EnumsDto>, ISecuredRequest
             List<EnumItem.Experience>(),
             List<EnumItem.DataType>(),
             List<EnumItem.Months>(),
-            List<EnumItem.PriorityLevel>(),
-            Enum.GetValues<EnumItem.Municipality>()
-                .Select(x => new MunicipalityItem((int)x, x.GetDisplayName(), x.ToString().StartsWith("iptal")))
-                .OrderBy(x => x.Name, StringComparer.Create(new System.Globalization.CultureInfo("tr-TR"), false))
-                .ToList()
+            List<EnumItem.PriorityLevel>()
         );
 
         private static List<LookupItem> List<T>()

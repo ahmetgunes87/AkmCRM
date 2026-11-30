@@ -10,7 +10,10 @@ public class LookupsController : BaseController
     public Task<IActionResult> Enums() => Ok(new GetEnumsQuery());
 
     [HttpGet("cities")]
-    public Task<IActionResult> Cities() => Ok(new GetCitiesQuery());
+    public Task<IActionResult> Cities([FromQuery] GetCitiesQuery query) => Ok(query);
+
+    [HttpGet("municipalities")]
+    public Task<IActionResult> Municipalities() => Ok(new GetMunicipalityLookupQuery());
 
     [HttpGet("cities/{cityId:int}/towns")]
     public Task<IActionResult> Towns(int cityId) => Ok(new GetTownsQuery { CityId = cityId });

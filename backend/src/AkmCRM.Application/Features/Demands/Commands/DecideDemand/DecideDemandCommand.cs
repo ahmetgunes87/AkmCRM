@@ -5,6 +5,7 @@ namespace AkmCRM.Application.Features.Demands;
 public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequest
 {
     public int Id { get; set; }
+    public DateTime? Version { get; set; }
     public int ProductId { get; set; }
     public int Amount { get; set; }
     public string? ResponseMessage { get; set; }
@@ -21,7 +22,7 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
         }
     }
 
-    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit)
+    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, RequestNotifier notifier, NotificationService notifications, IAuditLogger audit, AuditLabels labels)
         : IRequestHandler<DecideDemandCommand>
     {
         public async Task Handle(DecideDemandCommand request, CancellationToken cancellationToken)
@@ -29,6 +30,7 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
             Demand demand = (await demands.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Talep");
             if (demand.Status == true)
                 throw new BusinessException("Onaylanmış talep düzenlenemez.");
+            Guard.SameVersion(demand.UpdatedDate, request.Version);
             Product product = (
                 await products.GetAsync(x => x.Id == request.ProductId && x.DeletedDate == null, enableTracking: false, cancellationToken: cancellationToken)
             ).EnsureFound("Ürün");
@@ -46,11 +48,13 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
             demand.ProductId = request.ProductId;
             demand.Amount = request.Amount;
             demand.ResponseMessage = request.ResponseMessage;
+            bool? previous = demand.Status;
             demand.Status = request.Status;
             demand.ResponseUserId = currentUser.Id;
             demand.ResponseDate = Clock.Now;
             await demands.UpdateAsync(demand, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından talep #{demand.Id} düzenlendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync($"adlı kullanıcı tarafından talep {await labels.ForAsync(demand, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
+            await notifications.DemandDecidedAsync(demand, previous, cancellationToken);
             await notifier.DecidedAsync(demand.RequestUserId, demand.Status, "ürün talebi", "/demands", cancellationToken);
         }
     }

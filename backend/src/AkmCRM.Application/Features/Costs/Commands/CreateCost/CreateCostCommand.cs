@@ -26,7 +26,7 @@ public class CreateCostCommand : IRequest<int>, ISecuredRequest
         }
     }
 
-    public class Handler(ICostRepository costs, IFileStorage storage, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit)
+    public class Handler(ICostRepository costs, IFileStorage storage, ICurrentUser currentUser, RequestNotifier notifier, IAuditLogger audit, AuditLabels labels)
         : IRequestHandler<CreateCostCommand, int>
     {
         public async Task<int> Handle(CreateCostCommand request, CancellationToken cancellationToken)
@@ -45,7 +45,7 @@ public class CreateCostCommand : IRequest<int>, ISecuredRequest
                 Image = await storage.SaveImageAsync(request.Image!, folder, 1600, 1600, cancellationToken),
             };
             await costs.AddAsync(cost, cancellationToken);
-            await audit.AddAsync("adlı kullanıcı tarafından masraf eklendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync($"adlı kullanıcı tarafından masraf {await labels.ForAsync(cost, cancellationToken)} eklendi.", cancellationToken: cancellationToken);
             await notifier.CreatedAsync(PersonnelCostsOperationClaims.Update, currentUser.Id, "masraf talebi", "/personnel/costs", cancellationToken);
             return cost.Id;
         }

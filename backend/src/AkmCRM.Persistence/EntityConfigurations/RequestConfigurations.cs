@@ -9,6 +9,9 @@ public class AdvanceConfiguration : IEntityTypeConfiguration<Advance>
     public void Configure(EntityTypeBuilder<Advance> builder)
     {
         builder.ToTable("Advances");
+        // Sahibi düzenlerken onaylanması gibi eşzamanlı değişiklikler birbirini ezmesin.
+        builder.Property(x => x.UpdatedDate).IsConcurrencyToken();
+        builder.Property(x => x.Status).IsConcurrencyToken();
         builder.Property(x => x.RequestDate).IsDate();
         builder.Property(x => x.Explanation).HasMaxLength(100);
         builder.HasIndex(x => x.RequestDate);
@@ -22,6 +25,9 @@ public class CostConfiguration : IEntityTypeConfiguration<Cost>
     public void Configure(EntityTypeBuilder<Cost> builder)
     {
         builder.ToTable("Costs");
+        // Sahibi düzenlerken onaylanması gibi eşzamanlı değişiklikler birbirini ezmesin.
+        builder.Property(x => x.UpdatedDate).IsConcurrencyToken();
+        builder.Property(x => x.Status).IsConcurrencyToken();
         builder.Property(x => x.RequestDate).IsDate();
         builder.Property(x => x.Image).HasMaxLength(250);
         builder.Property(x => x.InvoiceNumber).HasMaxLength(30);
@@ -37,6 +43,9 @@ public class DemandConfiguration : IEntityTypeConfiguration<Demand>
     public void Configure(EntityTypeBuilder<Demand> builder)
     {
         builder.ToTable("Demands");
+        // Sahibi düzenlerken onaylanması gibi eşzamanlı değişiklikler birbirini ezmesin.
+        builder.Property(x => x.UpdatedDate).IsConcurrencyToken();
+        builder.Property(x => x.Status).IsConcurrencyToken();
         builder.Property(x => x.RequestDate).IsDate();
         builder.Property(x => x.Explanation).HasMaxLength(250);
         builder.HasIndex(x => x.RequestDate);
@@ -51,6 +60,9 @@ public class PermitConfiguration : IEntityTypeConfiguration<Permit>
     public void Configure(EntityTypeBuilder<Permit> builder)
     {
         builder.ToTable("Permits");
+        // Sahibi düzenlerken onaylanması gibi eşzamanlı değişiklikler birbirini ezmesin.
+        builder.Property(x => x.UpdatedDate).IsConcurrencyToken();
+        builder.Property(x => x.Status).IsConcurrencyToken();
         builder.Property(x => x.Image).HasMaxLength(250);
         builder.HasIndex(x => x.RequestDate);
         builder.HasIndex(x => x.EndDate);

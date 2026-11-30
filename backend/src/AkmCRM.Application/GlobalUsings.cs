@@ -1,5 +1,7 @@
 global using AkmCRM.Application.Common;
+global using AkmCRM.Application.Features.AuditLogs;
 global using AkmCRM.Application.Features.Costs;
+global using AkmCRM.Application.Features.Notifications;
 global using AkmCRM.Application.Features.Permits;
 global using AkmCRM.Domain;
 global using AkmCRM.Domain.Constants;

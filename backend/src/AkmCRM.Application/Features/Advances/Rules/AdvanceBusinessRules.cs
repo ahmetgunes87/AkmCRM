@@ -26,11 +26,11 @@ public class AdvanceBusinessRules(IAdvanceRepository advances, IUserDetailReposi
         MustNotExceedSalaryLimit(detail.Salary, amount);
     }
 
-    public async Task MustBeFirstRequestOfMonth(int userId, DateTime now, CancellationToken cancellationToken)
+    public async Task MustBeFirstRequestOfMonth(int userId, DateTime now, CancellationToken cancellationToken, int exceptId = 0)
     {
         DateTime start = new(now.Year, now.Month, 1);
         DateTime end = start.AddMonths(1);
-        if (await advances.AnyAsync(x => x.RequestUserId == userId && x.RequestDate >= start && x.RequestDate < end, cancellationToken: cancellationToken))
+        if (await advances.AnyAsync(x => x.Id != exceptId && x.RequestUserId == userId && x.RequestDate >= start && x.RequestDate < end, cancellationToken: cancellationToken))
             throw new BusinessException("Ayda 1 defa avans talebinde bulunabilirsiniz!");
     }
 }

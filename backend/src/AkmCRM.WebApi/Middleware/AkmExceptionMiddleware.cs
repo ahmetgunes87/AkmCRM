@@ -1,4 +1,6 @@
 using System.Net.Mime;
+using AkmCRM.Application.Common;
+using Microsoft.EntityFrameworkCore;
 using NArchitecture.Core.CrossCuttingConcerns.Exception.Types;
 using NArchitecture.Core.CrossCuttingConcerns.Exception.WebApi.Handlers;
 using NArchitecture.Core.CrossCuttingConcerns.Exception.WebApi.HttpProblemDetails;
@@ -24,6 +26,8 @@ public class AkmExceptionMiddleware(RequestDelegate next, IHttpContextAccessor a
             response.StatusCode = StatusCodes.Status499ClientClosedRequest;
             return Task.CompletedTask;
         }
+        if (exception is DbUpdateConcurrencyException)
+            exception = new ConflictException(Guard.Conflict);
         if (exception is AuthorizationException authorization && _accessor.HttpContext?.User.Identity?.IsAuthenticated == true)
         {
             string message = authorization.Message == "You are not authorized." ? "Bu işlem için yetkiniz yok." : authorization.Message;
@@ -40,7 +44,7 @@ public class AkmExceptionMiddleware(RequestDelegate next, IHttpContextAccessor a
     protected override Task LogException(HttpContext context, Exception exception)
     {
         // İş kuralı ve doğrulama hataları beklenen durumlardır, hata günlüğünü doldurmasın.
-        if (exception is BusinessException or ValidationException or AuthorizationException or NotFoundException or OperationCanceledException)
+        if (exception is BusinessException or ValidationException or AuthorizationException or NotFoundException or ConflictException or DbUpdateConcurrencyException or OperationCanceledException)
             return Task.CompletedTask;
         return base.LogException(context, exception);
     }
