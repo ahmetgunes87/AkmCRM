@@ -48,4 +48,8 @@ public class UserOperationClaim : NArchitecture.Core.Security.Entities.UserOpera
 }
 
 /// <summary>Token alanında ham değer değil SHA-256 özeti saklanır.</summary>
-public class RefreshToken : NArchitecture.Core.Security.Entities.RefreshToken<Guid, int>;
+public class RefreshToken : NArchitecture.Core.Security.Entities.RefreshToken<Guid, int>
+{
+    /// <summary>"Beni hatırla": çerez tarayıcı kapandığında da kalır.</summary>
+    public bool IsPersistent { get; set; }
+}

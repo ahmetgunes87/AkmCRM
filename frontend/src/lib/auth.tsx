@@ -9,7 +9,7 @@ interface AuthState {
   ready: boolean
   user: AuthUser | null
   /** Doğrulama kodu gerekiyorsa false döner. */
-  login: (email: string, password: string, code?: string) => Promise<boolean>
+  login: (email: string, password: string, rememberMe: boolean, code?: string) => Promise<boolean>
   logout: () => Promise<void>
   updateUser: (patch: Partial<AuthUser>) => void
   /** Verilen yetkilerden en az birine sahip mi? Admin her şeye yetkilidir. */
@@ -54,8 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       user,
-      login: async (email, password, code) => {
-        const result = await api.post<AuthResponse | { requiresCode: true }>('/auth/login', { email, password, authenticatorCode: code })
+      login: async (email, password, rememberMe, code) => {
+        const result = await api.post<AuthResponse | { requiresCode: true }>('/auth/login', { email, password, rememberMe, authenticatorCode: code })
         if ('requiresCode' in result) return false
         queryClient.clear()
         apply(result)

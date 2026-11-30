@@ -41,8 +41,7 @@ public class EmailQueue : BackgroundService, IEmailQueue
         await foreach (EmailMessage message in _channel.Reader.ReadAllAsync(stoppingToken))
             try
             {
-                string text = message.Text.Replace("{url}", _url);
-                string html = $"<p>{System.Net.WebUtility.HtmlEncode(text).Replace("\n", "<br>")}</p>";
+                (string text, string html) = EmailTemplate.Render(message, _url);
                 // Bağlantı kurma eşzamanlı olduğundan ayrı iş parçacığında yürütülür.
                 await Task.Run(() => service.SendEmailAsync(new Mail(message.Subject, text, html, [.. message.To.Select(x => new MailboxAddress(x.Name, x.Email))])), stoppingToken)
                     .WaitAsync(TimeSpan.FromMinutes(1), stoppingToken);

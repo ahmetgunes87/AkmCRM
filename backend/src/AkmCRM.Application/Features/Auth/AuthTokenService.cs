@@ -9,7 +9,7 @@ namespace AkmCRM.Application.Features.Auth;
 
 public record AuthUserDto(int Id, string FullName, string Email, string? ProfilePhoto, bool IsAdmin, bool OtpEnabled, IList<string> Roles, IList<string> Permissions);
 
-public record AuthResult(AccessToken AccessToken, AuthUserDto User, string RefreshToken, DateTime RefreshTokenExpiration);
+public record AuthResult(AccessToken AccessToken, AuthUserDto User, string RefreshToken, DateTime RefreshTokenExpiration, bool IsPersistent);
 
 public class AuthTokenService(
     IUserRoleRepository userRoleRepository,
@@ -19,6 +19,9 @@ public class AuthTokenService(
     IHttpContextAccessor httpContextAccessor
 )
 {
+    private static readonly TimeSpan RememberedSession = TimeSpan.FromDays(30);
+    private static readonly TimeSpan BrowserSession = TimeSpan.FromHours(12);
+
     public string IpAddress => httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "?";
 
     public static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
@@ -30,7 +33,8 @@ public class AuthTokenService(
         return new AuthUserDto(user.Id, user.FullName, user.Email, user.ProfilePhoto, permissions.IsAdmin, OtpService.IsEnabled(user), roles, permissions.Claims.Order().ToList());
     }
 
-    public async Task<AuthResult> CreateAsync(User user, CancellationToken cancellationToken)
+    /// <param name="persistent">"Beni hatırla" seçildi mi?</param>
+    public async Task<AuthResult> CreateAsync(User user, bool persistent, CancellationToken cancellationToken)
     {
         AuthUserDto dto = await CreateUserDtoAsync(user, cancellationToken);
         if (!dto.IsAdmin && dto.Permissions.Count == 0)
@@ -38,6 +42,7 @@ public class AuthTokenService(
 
         AccessToken accessToken = jwtHelper.CreateToken(user, []);
         RefreshToken<Guid, int> refresh = jwtHelper.CreateRefreshToken(user, IpAddress);
+        refresh.ExpirationDate = DateTime.UtcNow + (persistent ? RememberedSession : BrowserSession);
         await refreshTokenRepository.AddAsync(
             new RefreshToken
             {
@@ -46,10 +51,11 @@ public class AuthTokenService(
                 Token = HashToken(refresh.Token),
                 ExpirationDate = refresh.ExpirationDate,
                 CreatedByIp = refresh.CreatedByIp,
+                IsPersistent = persistent,
             },
             cancellationToken
         );
-        return new AuthResult(accessToken, dto, refresh.Token, refresh.ExpirationDate);
+        return new AuthResult(accessToken, dto, refresh.Token, refresh.ExpirationDate, persistent);
     }
 
     public Task RevokeAllAsync(int userId, string reason, CancellationToken cancellationToken) =>

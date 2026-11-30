@@ -22,6 +22,7 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
     public DbSet<OperationClaim> OperationClaims => Set<OperationClaim>();
     public DbSet<LogArchive> LogArchives => Set<LogArchive>();
     public DbSet<OtpAuthenticator> OtpAuthenticators => Set<OtpAuthenticator>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<Permit> Permits => Set<Permit>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -37,7 +38,7 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
     public DbSet<UserRole> UserRoles => Set<UserRole>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
-        // Zorunlu ilişkilerin hedefi (kullanıcı, ürün, konum) silinmediği için soft delete filtresi satır kaybettirmez.
+        // Zorunlu ilişkilerin hedefi olan konum ve rol kayıtları kullanımdayken silinmez; kullanıcı ve üründe filtre yoktur.
         optionsBuilder.ConfigureWarnings(x => x.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder) => builder.Properties<decimal>().HavePrecision(18, 2);
@@ -49,13 +50,17 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
         {
             if (!typeof(IEntityTimestamps).IsAssignableFrom(type.ClrType))
                 continue;
+            foreach (IMutableForeignKey key in type.GetForeignKeys())
+                key.DeleteBehavior = DeleteBehavior.NoAction;
+            // Silinen kullanıcı ve ürünün adı geçmiş kayıtlarda görünmeye devam eder. Filtre olsaydı o kayıtlar da listeden düşerdi;
+            // bu nedenle bu iki tabloda silinmişler sorgularda açıkça elenir (DeletedDate == null).
+            if (type.ClrType == typeof(User) || type.ClrType == typeof(Product))
+                continue;
             // nArchitecture soft delete filtresi: !x.DeletedDate.HasValue
             ParameterExpression x = Expression.Parameter(type.ClrType);
             Expression deleted = Expression.Property(x, nameof(IEntityTimestamps.DeletedDate));
             modelBuilder.Entity(type.ClrType).HasQueryFilter(
                 Expression.Lambda(Expression.Not(Expression.Property(deleted, nameof(Nullable<DateTime>.HasValue))), x));
-            foreach (IMutableForeignKey key in type.GetForeignKeys())
-                key.DeleteBehavior = DeleteBehavior.NoAction;
         }
     }
 }

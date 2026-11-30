@@ -30,7 +30,7 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
             if (demand.Status == true)
                 throw new BusinessException("Onaylanmış talep düzenlenemez.");
             Product product = (
-                await products.GetAsync(x => x.Id == request.ProductId, enableTracking: false, cancellationToken: cancellationToken)
+                await products.GetAsync(x => x.Id == request.ProductId && x.DeletedDate == null, enableTracking: false, cancellationToken: cancellationToken)
             ).EnsureFound("Ürün");
 
             if (request.Status == true && product.Id != Product.StocklessProductId)

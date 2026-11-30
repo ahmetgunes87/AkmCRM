@@ -15,8 +15,8 @@ namespace AkmCRM.Application.Features.Permissions;
 public record PermissionModule(string Key, string Label, string Group, string[] Actions);
 
 /// <summary>
-/// Yetkilendirilebilen modüller. Yeni modül sona eklenir; OperationClaim kimlikleri sıraya göre üretildiğinden
-/// mevcut satırların yeri değiştirilmemelidir. Ekledikten sonra EF migration oluşturulur.
+/// Yetkilendirilebilen modüller. OperationClaim kimlikleri <see cref="Claims"/> sırasından üretilir: mevcut sıra bozulmamalı,
+/// sonradan eklenen her yetki <see cref="AddedClaims"/> sonuna yazılmalıdır. Ardından EF migration oluşturulur.
 /// </summary>
 public static class PermissionCatalog
 {
@@ -38,17 +38,30 @@ public static class PermissionCatalog
         new(PersonnelDemandsOperationClaims.Section, "Personel talepleri", "Personel", [R, U, D]),
         new(ScanDatasOperationClaims.Section, "Tarama verileri (kendi kayıtları)", "Operasyon", [R, C, U, D]),
         new(AllScanDatasOperationClaims.Section, "Tarama verileri (tüm kayıtlar)", "Operasyon", [R, U, D]),
-        new(UsersOperationClaims.Section, "Kullanıcılar", "Yönetim", [R, C, U]),
+        new(UsersOperationClaims.Section, "Kullanıcılar", "Yönetim", [R, C, U, D]),
         new(UserDetailsOperationClaims.Section, "Kullanıcı kişisel bilgileri", "Yönetim", [R, U]),
-        new(ProductsOperationClaims.Section, "Ürünler", "Yönetim", [R, C, U]),
+        new(ProductsOperationClaims.Section, "Ürünler", "Yönetim", [R, C, U, D]),
         new(AnnouncementsOperationClaims.Section, "Duyurular", "Yönetim", [R, C, U, D]),
-        new(EmployeesOfTheMonthOperationClaims.Section, "Ayın elemanları", "Yönetim", [R, C, D]),
-        new(CollectionDatasOperationClaims.Section, "Tahsilat verileri", "Yönetim", [R, C, D]),
-        new(AuditLogsOperationClaims.Section, "Loglar", "Yönetim", [R]),
+        new(EmployeesOfTheMonthOperationClaims.Section, "Ayın elemanları", "Yönetim", [R, C, U, D]),
+        new(CollectionDatasOperationClaims.Section, "Tahsilat verileri", "Yönetim", [R, C, U, D]),
+        new(AuditLogsOperationClaims.Section, "Loglar", "Yönetim", [R, D]),
+    ];
+
+    /// <summary>İlk sürümden sonra eklenen yetkiler (ekleme sırasıyla). Varsayılan şablonlara migration içinde eklenir.</summary>
+    public static readonly IReadOnlyList<string> AddedClaims =
+    [
+        EmployeesOfTheMonthOperationClaims.Update,
+        CollectionDatasOperationClaims.Update,
+        ProductsOperationClaims.Delete,
+        UsersOperationClaims.Delete,
+        AuditLogsOperationClaims.Delete,
     ];
 
     public static readonly IReadOnlyList<string> Claims =
-        Modules.SelectMany(m => m.Actions.Select(a => $"{m.Key}.{a}")).ToList();
+    [
+        .. Modules.SelectMany(m => m.Actions.Select(a => $"{m.Key}.{a}")).Except(AddedClaims),
+        .. AddedClaims,
+    ];
 
     public static readonly IReadOnlyList<string> RoleSeed =
         [RoleNames.Admin, RoleNames.Manager, RoleNames.Scanner, RoleNames.Hr, RoleNames.Engineer, RoleNames.Accounting, RoleNames.Planner];
@@ -93,5 +106,5 @@ public static class PermissionCatalog
         ).Distinct();
     }
 
-    private static IEnumerable<string> All(string key) => Claims.Where(x => x.StartsWith(key + "."));
+    private static IEnumerable<string> All(string key) => Claims.Except(AddedClaims).Where(x => x.StartsWith(key + "."));
 }

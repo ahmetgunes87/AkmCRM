@@ -10,7 +10,7 @@ public class GetUsersQuery : PagedQuery, IRequest<GetListResponse<UserListItemDt
     {
         public Task<GetListResponse<UserListItemDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
         {
-            IQueryable<User> query = users.Query().AsNoTracking();
+            IQueryable<User> query = users.Query().AsNoTracking().Where(x => x.DeletedDate == null);
             if (request.IsActive is { } active)
                 query = query.Where(x => x.IsActive == active);
             if (request.RoleId is { } roleId)

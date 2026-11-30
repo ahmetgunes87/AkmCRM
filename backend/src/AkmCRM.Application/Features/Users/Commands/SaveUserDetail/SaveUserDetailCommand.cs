@@ -38,7 +38,7 @@ public class SaveUserDetailCommand : UserDetailDto, IRequest, ISecuredRequest
     {
         public async Task Handle(SaveUserDetailCommand request, CancellationToken cancellationToken)
         {
-            if (!await users.AnyAsync(x => x.Id == request.UserId, cancellationToken: cancellationToken))
+            if (!await users.AnyAsync(x => x.Id == request.UserId && x.DeletedDate == null, cancellationToken: cancellationToken))
                 throw new NotFoundException("Kullanıcı bulunamadı.");
             await rules.CurrentUserCanManage(request.UserId, cancellationToken);
 

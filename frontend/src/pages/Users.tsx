@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CheckField, FilterSelect, FormActions, PasswordField, SelectField, TextField, useApiForm } from '../components/form'
-import { Avatar, Badge, Button, Card, cx, ErrorState, ListCard, PageHeader, Spinner, Tabs } from '../components/ui'
+import { Avatar, Badge, Button, Card, Confirm, cx, ErrorState, IconButton, ListCard, PageHeader, Spinner, Tabs } from '../components/ui'
 import { UserPermissionsPanel } from '../components/UserPermissions'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -41,7 +42,9 @@ export interface UserDetail {
 }
 
 export function UsersPage() {
-  const { can } = useAuth()
+  const { can, user: auth } = useAuth()
+  const [deleting, setDeleting] = useState<UserRow>()
+  const remove = useAction((id: number) => api.delete(`/users/${id}`), { invalidate: ['users', 'user-lookup', 'permissions'], success: 'Kullanıcı silindi.', onSuccess: () => setDeleting(undefined) })
   const navigate = useNavigate()
   const roles = useDepartments()
   const list = useList<UserRow>('users', '/users', { isActive: 'true' })
@@ -62,7 +65,9 @@ export function UsersPage() {
           { header: 'İşe giriş', cell: (x) => fmtDate(x.startDateOfWork), className: 'tabular-nums' },
           { header: 'Roller', cell: (x) => <span className="flex flex-wrap gap-1">{x.roles.length ? x.roles.map((role) => <Badge key={role} tone="brand">{role}</Badge>) : <Badge tone="warn">Rol yok</Badge>}</span> },
           { header: 'Durum', cell: (x) => (x.isActive ? <Badge tone="good">Aktif</Badge> : <Badge>Pasif</Badge>) },
+          { header: '', align: 'right', cell: (x) => can('Users.Delete') && x.id !== auth!.id && (auth!.isAdmin || !x.roles.includes('Admin')) && <IconButton label="Sil" onClick={() => setDeleting(x)}><Trash2 size={17} /></IconButton> },
         ]} />
+      {deleting && <Confirm title="Kullanıcıyı sil" message={`${deleting.fullName} hesabı silinecek ve oturumları kapatılacak. Geçmiş kayıtlarda adı görünmeye devam eder.`} loading={remove.isPending} onConfirm={() => remove.mutate(deleting.id)} onClose={() => setDeleting(undefined)} />}
     </>
   )
 }

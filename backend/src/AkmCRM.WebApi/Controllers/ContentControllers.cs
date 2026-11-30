@@ -53,6 +53,13 @@ public class EmployeesOfTheMonthController : BaseController
     [HttpPost]
     public Task<IActionResult> Create([FromForm] CreateEmployeeOfTheMonthCommand command) => Ok(command);
 
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, [FromForm] UpdateEmployeeOfTheMonthCommand command)
+    {
+        command.Id = id;
+        return NoContent(command);
+    }
+
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteEmployeeOfTheMonthCommand { Id = id });
 }
@@ -65,6 +72,13 @@ public class CollectionDatasController : BaseController
 
     [HttpPost]
     public Task<IActionResult> Create([FromForm] CreateCollectionDataCommand command) => Ok(command);
+
+    [HttpPut("{id:int}")]
+    public Task<IActionResult> Update(int id, [FromForm] UpdateCollectionDataCommand command)
+    {
+        command.Id = id;
+        return NoContent(command);
+    }
 
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteCollectionDataCommand { Id = id });
@@ -88,6 +102,9 @@ public class ProductsController : BaseController
         command.Id = id;
         return NoContent(command);
     }
+
+    [HttpDelete("{id:int}")]
+    public Task<IActionResult> Delete(int id) => NoContent(new DeleteProductCommand { Id = id });
 }
 
 [Route("api/audit-logs")]
@@ -95,6 +112,9 @@ public class AuditLogsController : BaseController
 {
     [HttpGet]
     public Task<IActionResult> GetList([FromQuery] GetAuditLogsQuery query) => Ok(query);
+
+    [HttpPost("delete")]
+    public Task<IActionResult> Delete(DeleteAuditLogsCommand command) => Ok(command);
 }
 
 [Route("api/files")]

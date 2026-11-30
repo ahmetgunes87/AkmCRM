@@ -11,7 +11,7 @@ public class GetUserByIdQuery : IRequest<UserDto>, ISecuredRequest
             (
                 await users
                     .Query()
-                    .Where(x => x.Id == request.Id)
+                    .Where(x => x.Id == request.Id && x.DeletedDate == null)
                     .Select(x => new UserDto(x.Id, x.FullName, x.Email, x.ProfilePhoto, x.IsActive, x.CreatedDate, x.UpdatedDate))
                     .FirstOrDefaultAsync(cancellationToken)
             ).EnsureFound("Kullanıcı");

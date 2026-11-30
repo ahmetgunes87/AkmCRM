@@ -1,9 +1,9 @@
 using AkmCRM.Application.Features.Auth;
 using AkmCRM.Application.Features.Auth.Commands;
+using AkmCRM.Application.Features.Auth.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using NArchitecture.Core.Application.Dtos;
 
 namespace AkmCRM.WebApi.Controllers;
 
@@ -15,11 +15,23 @@ public class AuthController : BaseController
 
     [HttpPost("login")]
     [EnableRateLimiting("login")]
-    public async Task<IActionResult> Login(UserForLoginDto login)
+    public async Task<IActionResult> Login(LoginRequest login)
     {
         LoginResult outcome = await Mediator.Send(new LoginCommand { Login = login }, HttpContext.RequestAborted);
         return outcome.Result is null ? Ok(new { RequiresCode = true }) : Respond(outcome.Result);
     }
+
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting("login")]
+    public Task<IActionResult> ForgotPassword(ForgotPasswordCommand command) => NoContent(command);
+
+    [HttpPost("reset-password/validate")]
+    [EnableRateLimiting("login")]
+    public Task<IActionResult> ValidateResetToken(ValidateResetTokenQuery query) => Ok(query);
+
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("login")]
+    public Task<IActionResult> ResetPassword(ResetPasswordCommand command) => NoContent(command);
 
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh() =>
@@ -35,7 +47,8 @@ public class AuthController : BaseController
 
     private OkObjectResult Respond(AuthResult result)
     {
-        Response.Cookies.Append(CookieName, result.RefreshToken, CookieOptions(result.RefreshTokenExpiration));
+        // Süresiz çerez tarayıcı kapanınca silinir.
+        Response.Cookies.Append(CookieName, result.RefreshToken, CookieOptions(result.IsPersistent ? result.RefreshTokenExpiration : null));
         return Ok(new { result.AccessToken, result.User });
     }
 

@@ -19,6 +19,8 @@
 
 ## Geliştirme
 
+Tek komutla: `.\baslat.ps1` (durdurmak için `-Durdur`, oturum açılınca otomatik başlatmak için `-Kaydet`, iptal için `-Kaldir`). Adres: http://localhost:5173
+
 ```powershell
 # API: http://localhost:5080/swagger
 cd backend

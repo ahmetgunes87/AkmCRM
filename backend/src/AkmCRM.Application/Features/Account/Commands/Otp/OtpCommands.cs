@@ -75,7 +75,7 @@ public class ResetUserOtpCommand : IRequest, ISecuredRequest
     {
         public async Task Handle(ResetUserOtpCommand request, CancellationToken cancellationToken)
         {
-            User user = (await users.GetAsync(x => x.Id == request.UserId, cancellationToken: cancellationToken)).EnsureFound("Kullanıcı");
+            User user = (await users.GetAsync(x => x.Id == request.UserId && x.DeletedDate == null, cancellationToken: cancellationToken)).EnsureFound("Kullanıcı");
             user.AuthenticatorType = AuthenticatorType.None;
             await users.UpdateAsync(user, cancellationToken);
             await otp.RemoveAsync(user.Id, cancellationToken);

@@ -4,7 +4,7 @@ public class UserBusinessRules(IUserRepository users, IUserRoleRepository userRo
 {
     public async Task EmailMustBeUnique(string email, int exceptId, CancellationToken cancellationToken)
     {
-        if (await users.AnyAsync(x => x.Id != exceptId && x.Email == email.Trim(), cancellationToken: cancellationToken))
+        if (await users.AnyAsync(x => x.Id != exceptId && x.Email == email.Trim() && x.DeletedDate == null, cancellationToken: cancellationToken))
             throw new BusinessException($"{email} adresli email sistemde zaten kayıtlı!");
     }
 

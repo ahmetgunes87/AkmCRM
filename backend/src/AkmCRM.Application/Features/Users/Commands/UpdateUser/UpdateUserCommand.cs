@@ -29,7 +29,7 @@ public class UpdateUserCommand : IRequest, ISecuredRequest
     {
         public async Task Handle(UpdateUserCommand request, CancellationToken cancellationToken)
         {
-            User user = (await users.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Kullanıcı");
+            User user = (await users.GetAsync(x => x.Id == request.Id && x.DeletedDate == null, cancellationToken: cancellationToken)).EnsureFound("Kullanıcı");
             await rules.CurrentUserCanManage(user.Id, cancellationToken);
             await rules.EmailMustBeUnique(request.Email, user.Id, cancellationToken);
             if (user.Id == currentUser.Id && !request.IsActive)

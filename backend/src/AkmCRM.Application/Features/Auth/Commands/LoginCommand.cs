@@ -1,5 +1,3 @@
-using NArchitecture.Core.Application.Dtos;
-
 namespace AkmCRM.Application.Features.Auth.Commands;
 
 /// <summary>Result null ise parola doğrudur ve doğrulama kodu beklenmektedir.</summary>
@@ -7,7 +5,7 @@ public record LoginResult(AuthResult? Result);
 
 public class LoginCommand : IRequest<LoginResult>
 {
-    public required UserForLoginDto Login { get; set; }
+    public required LoginRequest Login { get; set; }
 
     public class Validator : AbstractValidator<LoginCommand>
     {
@@ -24,7 +22,7 @@ public class LoginCommand : IRequest<LoginResult>
         public async Task<LoginResult> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
             string email = request.Login.Email.Trim();
-            User? user = await userRepository.GetAsync(x => x.Email == email, enableTracking: false, cancellationToken: cancellationToken);
+            User? user = await userRepository.GetAsync(x => x.Email == email && x.DeletedDate == null, enableTracking: false, cancellationToken: cancellationToken);
             if (user is null || !PasswordService.Verify(user, request.Login.Password))
                 throw new BusinessException("Email veya parola hatalı.");
             if (!user.IsActive)
@@ -39,7 +37,7 @@ public class LoginCommand : IRequest<LoginResult>
                     throw new BusinessException("Doğrulama kodu hatalı.");
             }
 
-            AuthResult result = await tokens.CreateAsync(user, cancellationToken);
+            AuthResult result = await tokens.CreateAsync(user, request.Login.RememberMe, cancellationToken);
             await audit.AddAsync("adlı kullanıcı sisteme giriş yaptı.", user.Id, cancellationToken);
             return new LoginResult(result);
         }

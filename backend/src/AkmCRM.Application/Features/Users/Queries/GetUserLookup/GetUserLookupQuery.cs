@@ -12,7 +12,7 @@ public class GetUserLookupQuery : IRequest<List<UserLookupDto>>, ISecuredRequest
     {
         public Task<List<UserLookupDto>> Handle(GetUserLookupQuery request, CancellationToken cancellationToken)
         {
-            IQueryable<User> query = users.Query().Where(x => x.UserRoles.Any(r => r.Role.Name != RoleNames.Admin));
+            IQueryable<User> query = users.Query().Where(x => x.DeletedDate == null && x.UserRoles.Any(r => r.Role.Name != RoleNames.Admin));
             if (request.ScanUsersOnly)
                 query = query.Where(x => scans.Query().Any(s => s.CreateUserId == x.Id));
             if (request.ActiveOnly)

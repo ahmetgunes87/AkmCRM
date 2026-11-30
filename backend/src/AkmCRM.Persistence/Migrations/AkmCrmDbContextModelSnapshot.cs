@@ -847,6 +847,36 @@ namespace AkmCRM.Persistence.Migrations
                             Id = 59,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "AuditLogs.Read"
+                        },
+                        new
+                        {
+                            Id = 60,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "EmployeesOfTheMonth.Update"
+                        },
+                        new
+                        {
+                            Id = 61,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "CollectionDatas.Update"
+                        },
+                        new
+                        {
+                            Id = 62,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Products.Delete"
+                        },
+                        new
+                        {
+                            Id = 63,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Users.Delete"
+                        },
+                        new
+                        {
+                            Id = 64,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "AuditLogs.Delete"
                         });
                 });
 
@@ -887,6 +917,50 @@ namespace AkmCRM.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("OtpAuthenticators", (string)null);
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PasswordResetToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedByIp")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpirationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("UsedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens", (string)null);
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.Permit", b =>
@@ -1011,6 +1085,11 @@ namespace AkmCRM.Persistence.Migrations
 
                     b.Property<DateTime>("ExpirationDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsPersistent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("ReasonRevoked")
                         .HasMaxLength(100)
@@ -2906,6 +2985,17 @@ namespace AkmCRM.Persistence.Migrations
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.OtpAuthenticator", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PasswordResetToken", b =>
                 {
                     b.HasOne("AkmCRM.Domain.Entities.User", "User")
                         .WithMany()

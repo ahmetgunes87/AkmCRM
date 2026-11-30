@@ -119,6 +119,20 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         builder.Property(x => x.ReasonRevoked).HasMaxLength(100);
         builder.HasIndex(x => x.Token).IsUnique();
         builder.HasUser(nameof(RefreshToken.UserId));
+        // Bu alan eklenmeden önce açılmış oturumlar kalıcıydı.
+        builder.Property(x => x.IsPersistent).HasDefaultValue(true).HasSentinel(true);
+    }
+}
+
+public class PasswordResetTokenConfiguration : IEntityTypeConfiguration<PasswordResetToken>
+{
+    public void Configure(EntityTypeBuilder<PasswordResetToken> builder)
+    {
+        builder.ToTable("PasswordResetTokens");
+        builder.Property(x => x.Token).HasMaxLength(64);
+        builder.Property(x => x.CreatedByIp).HasMaxLength(64);
+        builder.HasIndex(x => x.Token).IsUnique();
+        builder.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
     }
 }
 

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { CheckField, FormActions, TextField, useApiForm } from '../components/form'
-import { Badge, Button, Card, Empty, ErrorState, IconButton, Modal, PageHeader, Spinner, Table } from '../components/ui'
+import { Badge, Button, Card, Confirm, Empty, ErrorState, IconButton, Modal, PageHeader, Spinner, Table } from '../components/ui'
 import { api } from '../lib/api'
 import { fmtNumber } from '../lib/format'
 import { useAuth } from '../lib/auth'
@@ -39,6 +39,8 @@ export function ProductsPage() {
   const { can } = useAuth()
   const { data, error, isPending } = useQuery({ queryKey: ['products', 'all'], queryFn: () => api.get<Product[]>('/products') })
   const [editing, setEditing] = useState<Product | 'new'>()
+  const [deleting, setDeleting] = useState<Product>()
+  const remove = useAction((id: number) => api.delete(`/products/${id}`), { invalidate: ['products'], success: 'Ürün silindi.', onSuccess: () => setDeleting(undefined) })
   return (
     <>
       <PageHeader title="Ürünler" description="Personelin talep edebileceği ürünler ve stok miktarları." actions={can('Products.Create') && <Button icon={<Plus size={17} />} onClick={() => setEditing('new')}>Ürün ekle</Button>} />
@@ -49,11 +51,19 @@ export function ProductsPage() {
             { header: 'Ürün adı', cell: (x) => <span className="font-medium">{x.productName}</span> },
             { header: 'Stok', align: 'right', cell: (x) => <span className={x.stock === 0 ? 'font-medium text-bad-ink' : ''}>{fmtNumber(x.stock)}</span> },
             { header: 'Durum', cell: (x) => (x.status ? <Badge tone="good">Aktif</Badge> : <Badge>Pasif</Badge>) },
-            { header: '', align: 'right', cell: (x) => can('Products.Update') && <IconButton label="Düzenle" onClick={() => setEditing(x)}><Pencil size={17} /></IconButton> },
+            {
+              header: '', align: 'right', className: 'whitespace-nowrap', cell: (x) => (
+                <>
+                  {can('Products.Update') && <IconButton label="Düzenle" onClick={() => setEditing(x)}><Pencil size={17} /></IconButton>}
+                  {can('Products.Delete') && <IconButton label="Sil" onClick={() => setDeleting(x)}><Trash2 size={17} /></IconButton>}
+                </>
+              ),
+            },
           ]} />
         )}
       </Card>
       {editing && <ProductForm product={editing === 'new' ? undefined : editing} onClose={() => setEditing(undefined)} />}
+      {deleting && <Confirm title="Ürünü sil" message={`${deleting.productName} silinecek. Geçmiş taleplerde adı görünmeye devam eder.`} loading={remove.isPending} onConfirm={() => remove.mutate(deleting.id)} onClose={() => setDeleting(undefined)} />}
     </>
   )
 }

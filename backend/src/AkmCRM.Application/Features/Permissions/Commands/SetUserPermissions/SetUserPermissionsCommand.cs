@@ -27,7 +27,7 @@ public class SetUserPermissionsCommand : IRequest, ISecuredRequest, ITransaction
     {
         public async Task Handle(SetUserPermissionsCommand request, CancellationToken cancellationToken)
         {
-            User user = (await users.GetAsync(x => x.Id == request.UserId, enableTracking: false, cancellationToken: cancellationToken)).EnsureFound("Kullanıcı");
+            User user = (await users.GetAsync(x => x.Id == request.UserId && x.DeletedDate == null, enableTracking: false, cancellationToken: cancellationToken)).EnsureFound("Kullanıcı");
             PermissionBusinessRules.ClaimsMustExist(request.Claims);
             List<int> roleIds = request.RoleIds.Distinct().ToList();
             List<Role> selected = await rules.RolesMustExist(roleIds, cancellationToken);

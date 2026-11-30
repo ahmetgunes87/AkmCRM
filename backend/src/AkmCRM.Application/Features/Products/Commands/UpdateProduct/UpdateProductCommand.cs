@@ -23,7 +23,7 @@ public class UpdateProductCommand : IRequest, ISecuredRequest
     {
         public async Task Handle(UpdateProductCommand request, CancellationToken cancellationToken)
         {
-            Product product = (await products.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Ürün");
+            Product product = (await products.GetAsync(x => x.Id == request.Id && x.DeletedDate == null, cancellationToken: cancellationToken)).EnsureFound("Ürün");
             product.ProductName = request.ProductName.Trim();
             product.Stock = request.Stock;
             product.Order = request.Order;

@@ -23,7 +23,7 @@ public class CreateDemandCommand : IRequest<int>, ISecuredRequest
     {
         public async Task<int> Handle(CreateDemandCommand request, CancellationToken cancellationToken)
         {
-            if (!await products.AnyAsync(x => x.Id == request.ProductId && x.Status, cancellationToken: cancellationToken))
+            if (!await products.AnyAsync(x => x.Id == request.ProductId && x.Status && x.DeletedDate == null, cancellationToken: cancellationToken))
                 throw new BusinessException("Seçilen ürün talep edilemez.");
             Demand demand = new()
             {

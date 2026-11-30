@@ -39,7 +39,7 @@ public class RequestNotifier(IUserRepository users, IUserRoleRepository userRole
     {
         // Alıcılar birbirinin adresini görmesin.
         foreach (var recipient in to)
-            queue.Enqueue(new EmailMessage([recipient], subject, $"Merhaba {recipient.Item1},\n\n{text}\n\n{{url}}{path}\n\nAKM CRM"));
+            queue.Enqueue(new EmailMessage([recipient], subject, $"Merhaba {recipient.Item1},\n\n{text}", path, "Uygulamada aç"));
     }
 
     private static string Capitalize(string value) => char.ToUpper(value[0], new System.Globalization.CultureInfo("tr-TR")) + value[1..];

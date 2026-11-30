@@ -43,7 +43,7 @@ public class RefreshCommand : IRequest<AuthResult>
             if (rotated == 0)
                 throw expired;
 
-            AuthResult result = await tokens.CreateAsync(user, cancellationToken);
+            AuthResult result = await tokens.CreateAsync(user, current.IsPersistent, cancellationToken);
             string newHash = AuthTokenService.HashToken(result.RefreshToken);
             await refreshTokenRepository
                 .Query()

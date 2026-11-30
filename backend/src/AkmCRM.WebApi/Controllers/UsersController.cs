@@ -26,6 +26,9 @@ public class UsersController : BaseController
         return NoContent(command);
     }
 
+    [HttpDelete("{id:int}")]
+    public Task<IActionResult> Delete(int id) => NoContent(new DeleteUserCommand { Id = id });
+
     [HttpGet("{id:int}/detail")]
     public Task<IActionResult> GetDetail(int id) => Ok(new GetUserDetailQuery { UserId = id });
 

@@ -43,9 +43,10 @@ public class PermissionTests
 
     /// <summary>OperationClaim kimlikleri sıradan üretilir; mevcut modüllerin yeri değişmemelidir.</summary>
     [Fact]
-    public void Catalog_order_is_stable() =>
-        Assert.Equal(
-            ["DashboardTotals", "Tickets", "AllTickets", "MyPermits", "MyCosts", "MyAdvances", "MyDemands"],
-            PermissionCatalog.Modules.Take(7).Select(x => x.Key)
-        );
+    public void Claim_ids_are_stable()
+    {
+        Assert.Equal("DashboardTotals.Read", PermissionCatalog.Claims[0]);
+        Assert.Equal("AuditLogs.Read", PermissionCatalog.Claims[58]);
+        Assert.Equal(PermissionCatalog.AddedClaims, PermissionCatalog.Claims.Skip(59));
+    }
 }

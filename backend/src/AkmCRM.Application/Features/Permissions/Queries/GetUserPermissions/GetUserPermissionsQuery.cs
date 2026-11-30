@@ -9,7 +9,7 @@ public class GetUserPermissionsQuery : IRequest<UserPermissionsDto>, ISecuredReq
     {
         public async Task<UserPermissionsDto> Handle(GetUserPermissionsQuery request, CancellationToken cancellationToken) =>
             (
-                await users.Query().Where(x => x.Id == request.UserId)
+                await users.Query().Where(x => x.Id == request.UserId && x.DeletedDate == null)
                     .Select(x => new UserPermissionsDto(
                         x.UserRoles.Select(r => r.RoleId).ToList(),
                         x.UserOperationClaims.Select(c => new PermissionOverrideDto(c.OperationClaim.Name, c.IsGranted)).ToList()))
