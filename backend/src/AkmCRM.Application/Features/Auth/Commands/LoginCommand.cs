@@ -23,10 +23,12 @@ public class LoginCommand : IRequest<LoginResult>
         {
             string email = request.Login.Email.Trim();
             User? user = await userRepository.GetAsync(x => x.Email == email && x.DeletedDate == null, enableTracking: false, cancellationToken: cancellationToken);
-            if (user is null || !PasswordService.Verify(user, request.Login.Password))
-                throw new BusinessException("Email veya parola hatalı.");
+            if (user is null)
+                throw await FailAsync(null, $"{(email.Length > 100 ? email[..100] : email)} ile giriş denendi: kayıtlı kullanıcı yok.", "Email veya parola hatalı.");
+            if (!PasswordService.Verify(user, request.Login.Password))
+                throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: parola hatalı.", "Email veya parola hatalı.");
             if (!user.IsActive)
-                throw new BusinessException("Hesabınız pasif durumdadır! Sistem yöneticinizle iletişime geçin.");
+                throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: hesap pasif.", "Hesabınız pasif durumdadır! Sistem yöneticinizle iletişime geçin.");
 
             if (OtpService.IsEnabled(user))
             {
@@ -34,12 +36,27 @@ public class LoginCommand : IRequest<LoginResult>
                     return new LoginResult(null);
                 OtpAuthenticator authenticator = (await otp.FindAsync(user.Id, cancellationToken)).EnsureFound("Doğrulama kurulumu");
                 if (!await otp.VerifyAsync(authenticator, request.Login.AuthenticatorCode, cancellationToken))
-                    throw new BusinessException("Doğrulama kodu hatalı.");
+                    throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: doğrulama kodu hatalı.", "Doğrulama kodu hatalı.");
             }
 
-            AuthResult result = await tokens.CreateAsync(user, request.Login.RememberMe, cancellationToken);
-            await audit.AddAsync("adlı kullanıcı sisteme giriş yaptı.", user.Id, cancellationToken);
+            AuthResult result;
+            try
+            {
+                result = await tokens.CreateAsync(user, request.Login.RememberMe, cancellationToken);
+            }
+            catch (BusinessException)
+            {
+                await audit.AddFailedLoginAsync("adlı kullanıcının giriş denemesi başarısız: yetki tanımlanmamış.", user.Id);
+                throw;
+            }
+            await audit.AddAsync(LogOperations.Login, LogModules.Session, "adlı kullanıcı sisteme giriş yaptı.", user.Id, cancellationToken);
             return new LoginResult(result);
+        }
+
+        private async Task<BusinessException> FailAsync(int? userId, string log, string message)
+        {
+            await audit.AddFailedLoginAsync(log, userId);
+            return new BusinessException(message);
         }
     }
 }

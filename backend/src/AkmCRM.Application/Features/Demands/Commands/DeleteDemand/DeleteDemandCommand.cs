@@ -15,7 +15,7 @@ public class DeleteDemandCommand : IRequest, ISecuredRequest
                 || (demand.RequestUserId == currentUser.Id && demand.Status is null && currentUser.Has(MyDemandsOperationClaims.Delete))
             );
             await demands.DeleteAsync(demand, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından talep {await labels.ForAsync(demand, cancellationToken)} silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Demands, $"adlı kullanıcı tarafından talep {await labels.ForAsync(demand, cancellationToken)} silindi.", cancellationToken: cancellationToken);
         }
     }
 }

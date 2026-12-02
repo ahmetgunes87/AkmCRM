@@ -43,7 +43,7 @@ public class DecidePermitCommand : IRequest, ISecuredRequest
             permit.ResponseUserId = currentUser.Id;
             permit.ResponseDate = Clock.Now;
             await permits.UpdateAsync(permit, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından izin {await labels.ForAsync(permit, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Permits, $"adlı kullanıcı tarafından izin {await labels.ForAsync(permit, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
             await notifications.PermitDecidedAsync(permit, previous, cancellationToken);
             await notifier.DecidedAsync(permit.RequestUserId, permit.Status, "izin talebi", "/permits", cancellationToken);
         }

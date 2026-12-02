@@ -9,7 +9,7 @@ public class GetRolesQuery : IRequest<List<RoleDto>>, ISecuredRequest
         public Task<List<RoleDto>> Handle(GetRolesQuery request, CancellationToken cancellationToken) =>
             roles.Query().OrderBy(x => x.Id)
                 .Select(x => new RoleDto(
-                    x.Id, x.Name, x.Name == RoleNames.Admin, x.UserRoles.Count(u => u.User.IsActive),
+                    x.Id, x.Name, x.Description, x.Name == RoleNames.Admin, x.UserRoles.Count(u => u.User.IsActive),
                     x.RoleOperationClaims.Select(c => c.OperationClaim.Name).ToList()))
                 .ToListAsync(cancellationToken);
     }

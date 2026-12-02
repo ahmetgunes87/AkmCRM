@@ -18,7 +18,7 @@ public class DeleteTicketCommand : IRequest, ISecuredRequest, ITransactionalRequ
             await messages.DeleteRangeAsync(items, cancellationToken: cancellationToken);
             await tickets.DeleteAsync(ticket, cancellationToken: cancellationToken);
             await notifications.WithdrawAsync(NotificationType.TicketAssigned, ticket.Id, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından #{ticket.Subject} konu başlıklı destek talebi silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Tickets, $"adlı kullanıcı tarafından #{ticket.Subject} konu başlıklı destek talebi silindi.", cancellationToken: cancellationToken);
         }
     }
 }

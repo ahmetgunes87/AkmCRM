@@ -40,7 +40,7 @@ public class VerifyOtpCommand : IRequest, ISecuredRequest
             await otps.UpdateAsync(authenticator, cancellationToken);
             user.AuthenticatorType = AuthenticatorType.Otp;
             await users.UpdateAsync(user, cancellationToken);
-            await audit.AddAsync("adlı kullanıcı iki aşamalı doğrulamayı açtı.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı iki aşamalı doğrulamayı açtı.", cancellationToken: cancellationToken);
         }
     }
 }
@@ -60,7 +60,7 @@ public class DisableOtpCommand : IRequest, ISecuredRequest
             user.AuthenticatorType = AuthenticatorType.None;
             await users.UpdateAsync(user, cancellationToken);
             await otp.RemoveAsync(user.Id, cancellationToken);
-            await audit.AddAsync("adlı kullanıcı iki aşamalı doğrulamayı kapattı.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı iki aşamalı doğrulamayı kapattı.", cancellationToken: cancellationToken);
         }
     }
 }
@@ -80,7 +80,7 @@ public class ResetUserOtpCommand : IRequest, ISecuredRequest
             await users.UpdateAsync(user, cancellationToken);
             await otp.RemoveAsync(user.Id, cancellationToken);
             await tokens.RevokeAllAsync(user.Id, "İki aşamalı doğrulama sıfırlandı", cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından #{user.Id} {user.FullName} iki aşamalı doğrulaması sıfırlandı.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Users, $"adlı kullanıcı tarafından #{user.Id} {user.FullName} iki aşamalı doğrulaması sıfırlandı.", cancellationToken: cancellationToken);
         }
     }
 }

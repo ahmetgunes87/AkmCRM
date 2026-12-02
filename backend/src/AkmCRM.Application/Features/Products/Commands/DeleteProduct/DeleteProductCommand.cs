@@ -19,7 +19,7 @@ public class DeleteProductCommand : IRequest, ISecuredRequest
                 throw new BusinessException("Onay bekleyen talebi olan ürün silinemez. Önce talepleri sonuçlandırın.");
             product.Status = false;
             await products.DeleteAsync(product, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {product.ProductName} ürünü silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Products, $"adlı kullanıcı tarafından {product.ProductName} ürünü silindi.", cancellationToken: cancellationToken);
         }
     }
 }

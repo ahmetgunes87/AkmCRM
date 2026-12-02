@@ -57,7 +57,7 @@ public class CreateTicketCommand : IRequest<int>, ISecuredRequest, ITransactiona
             );
             string requester = await users.Query().Where(x => x.Id == currentUser.Id).Select(x => x.FullName).FirstAsync(cancellationToken);
             await notifications.TicketAssignedAsync(ticket, requester, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından #{ticket.Subject} konu başlıklı destek talebi açıldı.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Create, LogModules.Tickets, $"adlı kullanıcı tarafından #{ticket.Subject} konu başlıklı destek talebi açıldı.", cancellationToken: cancellationToken);
             return ticket.Id;
         }
     }

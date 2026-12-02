@@ -45,7 +45,7 @@ public class UpdateUserCommand : IRequest, ISecuredRequest
             if (!user.IsActive || !string.IsNullOrEmpty(request.Password))
                 await tokens.RevokeAllAsync(user.Id, "Hesap güncellendi", cancellationToken);
             permissions.Invalidate();
-            await audit.AddAsync($"adlı kullanıcı tarafından #{user.Id} kullanıcı bilgileri güncellendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Users, $"adlı kullanıcı tarafından #{user.Id} kullanıcı bilgileri güncellendi.", cancellationToken: cancellationToken);
         }
     }
 }

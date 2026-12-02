@@ -11,7 +11,7 @@ public class DeleteCollectionDataCommand : IRequest, ISecuredRequest
         {
             CollectionData item = (await datas.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound();
             await datas.DeleteAsync(item, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının tahsilat verisi silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.CollectionDatas, $"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının tahsilat verisi silindi.", cancellationToken: cancellationToken);
         }
     }
 }

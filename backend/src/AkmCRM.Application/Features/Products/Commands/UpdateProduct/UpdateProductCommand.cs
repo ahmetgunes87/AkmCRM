@@ -29,7 +29,7 @@ public class UpdateProductCommand : IRequest, ISecuredRequest
             product.Order = request.Order;
             product.Status = request.Status;
             await products.UpdateAsync(product, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {product.ProductName} ürünü güncellendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Products, $"adlı kullanıcı tarafından {product.ProductName} ürünü güncellendi.", cancellationToken: cancellationToken);
         }
     }
 }

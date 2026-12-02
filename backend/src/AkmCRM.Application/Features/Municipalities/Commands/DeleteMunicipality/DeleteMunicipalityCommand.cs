@@ -12,7 +12,7 @@ public class DeleteMunicipalityCommand : IRequest, ISecuredRequest
         {
             Municipality item = (await municipalities.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Belediye");
             await municipalities.DeleteAsync(item, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından belediye {AuditLabels.Format(item.Id, item.Name)} silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Municipalities, $"adlı kullanıcı tarafından belediye {AuditLabels.Format(item.Id, item.Name)} silindi.", cancellationToken: cancellationToken);
         }
     }
 }

@@ -63,7 +63,7 @@ public class UpdateMyCostCommand : IRequest, ISecuredRequest
             }
             await costs.UpdateAsync(cost, cancellationToken);
             storage.Delete(folder, oldImage);
-            await audit.AddAsync($"adlı kullanıcı masrafını {await labels.ForAsync(cost, cancellationToken)} güncelledi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Costs, $"adlı kullanıcı masrafını {await labels.ForAsync(cost, cancellationToken)} güncelledi.", cancellationToken: cancellationToken);
             if (resubmitted)
                 await notifier.CreatedAsync(PersonnelCostsOperationClaims.Update, currentUser.Id, "masraf talebi", "/personnel/costs", cancellationToken);
         }

@@ -35,7 +35,7 @@ public class CreateUserCommand : IRequest<int>, ISecuredRequest
             };
             PasswordService.Set(user, request.Password);
             await users.AddAsync(user, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {user.Email} mail adresli yeni bir kullanıcı eklendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Create, LogModules.Users, $"adlı kullanıcı tarafından {user.Email} mail adresli yeni bir kullanıcı eklendi.", cancellationToken: cancellationToken);
             return user.Id;
         }
     }

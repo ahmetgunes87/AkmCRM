@@ -15,7 +15,7 @@ public class DeleteAdvanceCommand : IRequest, ISecuredRequest
                 || (advance.RequestUserId == currentUser.Id && advance.Status is null && currentUser.Has(MyAdvancesOperationClaims.Delete))
             );
             await advances.DeleteAsync(advance, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından avans {await labels.ForAsync(advance, cancellationToken)} silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Advances, $"adlı kullanıcı tarafından avans {await labels.ForAsync(advance, cancellationToken)} silindi.", cancellationToken: cancellationToken);
         }
     }
 }

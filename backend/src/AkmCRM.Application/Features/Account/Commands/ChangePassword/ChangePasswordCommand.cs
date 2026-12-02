@@ -30,7 +30,7 @@ public class ChangePasswordCommand : IRequest, ISecuredRequest
             user.UpdateUserId = currentUser.Id;
             await users.UpdateAsync(user, cancellationToken);
             await tokens.RevokeAllAsync(user.Id, "Parola değişti", cancellationToken);
-            await audit.AddAsync("adlı kullanıcı parolasını güncelledi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı parolasını güncelledi.", cancellationToken: cancellationToken);
         }
     }
 }

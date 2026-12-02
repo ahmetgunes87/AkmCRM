@@ -35,6 +35,8 @@ public class SaveMunicipalityCommand : IRequest<int>, ISecuredRequest
             else
                 await municipalities.UpdateAsync(item, cancellationToken);
             await audit.AddAsync(
+                isNew ? LogOperations.Create : LogOperations.Update,
+                LogModules.Municipalities,
                 $"adlı kullanıcı tarafından belediye {AuditLabels.Format(item.Id, item.Name)} {(isNew ? "eklendi" : "güncellendi")}.",
                 cancellationToken: cancellationToken
             );

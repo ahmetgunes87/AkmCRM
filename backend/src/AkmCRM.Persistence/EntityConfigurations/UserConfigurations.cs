@@ -60,8 +60,10 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
     {
         builder.ToTable("Roles");
         builder.Property(x => x.Name).HasMaxLength(30);
+        builder.Property(x => x.Description).HasMaxLength(300);
         builder.HasIndex(x => x.Name).IsUnique().HasFilter("[DeletedDate] IS NULL");
-        builder.HasData(PermissionCatalog.RoleSeed.Select((name, i) => new Role { Id = i + 1, Name = name, CreatedDate = Seed.Date }));
+        builder.HasData(PermissionCatalog.RoleSeed.Select((name, i) =>
+            new Role { Id = i + 1, Name = name, Description = PermissionCatalog.DefaultDescription(name), CreatedDate = Seed.Date }));
     }
 }
 

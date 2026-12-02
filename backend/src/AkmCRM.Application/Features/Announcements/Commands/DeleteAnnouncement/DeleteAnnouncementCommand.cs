@@ -11,7 +11,7 @@ public class DeleteAnnouncementCommand : IRequest, ISecuredRequest
         {
             Announcement item = (await announcements.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Duyuru");
             await announcements.DeleteAsync(item, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından #{item.Title} başlıklı duyuru silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Announcements, $"adlı kullanıcı tarafından #{item.Title} başlıklı duyuru silindi.", cancellationToken: cancellationToken);
         }
     }
 }

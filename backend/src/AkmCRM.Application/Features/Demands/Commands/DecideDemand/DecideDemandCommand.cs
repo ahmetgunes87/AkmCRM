@@ -53,7 +53,7 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
             demand.ResponseUserId = currentUser.Id;
             demand.ResponseDate = Clock.Now;
             await demands.UpdateAsync(demand, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından talep {await labels.ForAsync(demand, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Demands, $"adlı kullanıcı tarafından talep {await labels.ForAsync(demand, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
             await notifications.DemandDecidedAsync(demand, previous, cancellationToken);
             await notifier.DecidedAsync(demand.RequestUserId, demand.Status, "ürün talebi", "/demands", cancellationToken);
         }

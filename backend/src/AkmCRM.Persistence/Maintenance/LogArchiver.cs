@@ -13,7 +13,7 @@ public class LogArchiver(AkmCrmDbContext context) : ILogArchiver
         {
             // Tek komut olduğu için taşıma atomiktir; küçük parçalar tabloyu kilitlemez.
             moved = await context.Database.ExecuteSqlAsync(
-                $"DELETE TOP (2000) FROM Logs OUTPUT deleted.Id, deleted.UserId, deleted.[Text], deleted.[Date] INTO LogArchives (Id, UserId, [Text], [Date]) WHERE [Date] < {before}",
+                $"DELETE TOP (2000) FROM Logs OUTPUT deleted.Id, deleted.UserId, deleted.Ip, deleted.Operation, deleted.Module, deleted.[Text], deleted.[Date] INTO LogArchives (Id, UserId, Ip, Operation, Module, [Text], [Date]) WHERE [Date] < {before}",
                 cancellationToken
             );
             total += moved;

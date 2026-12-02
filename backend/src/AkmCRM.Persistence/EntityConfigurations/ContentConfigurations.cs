@@ -45,6 +45,9 @@ public class LogConfiguration : IEntityTypeConfiguration<Log>
     public void Configure(EntityTypeBuilder<Log> builder)
     {
         builder.ToTable("Logs");
+        builder.Property(x => x.Ip).HasMaxLength(64);
+        builder.Property(x => x.Operation).HasMaxLength(20);
+        builder.Property(x => x.Module).HasMaxLength(50);
         builder.HasIndex(x => x.Date);
         builder.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
     }

@@ -26,7 +26,7 @@ public class ResetPasswordCommand : IRequest, ITransactionalRequest
             await users.UpdateAsync(user, cancellationToken);
             await reset.InvalidateAsync(user.Id, cancellationToken);
             await tokens.RevokeAllAsync(user.Id, "Parola sıfırlandı", cancellationToken);
-            await audit.AddAsync("adlı kullanıcı parolasını e-posta bağlantısıyla sıfırladı.", user.Id, cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı parolasını e-posta bağlantısıyla sıfırladı.", user.Id, cancellationToken);
             queue.Enqueue(
                 new EmailMessage(
                     [(user.FullName, user.Email)],

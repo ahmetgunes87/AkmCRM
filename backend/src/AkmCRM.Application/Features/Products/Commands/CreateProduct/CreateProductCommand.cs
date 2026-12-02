@@ -29,7 +29,7 @@ public class CreateProductCommand : IRequest<int>, ISecuredRequest
                 Order = lastOrder + 1,
             };
             await products.AddAsync(product, cancellationToken);
-            await audit.AddAsync("adlı kullanıcı tarafından ürün eklendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Create, LogModules.Products, "adlı kullanıcı tarafından ürün eklendi.", cancellationToken: cancellationToken);
             return product.Id;
         }
     }

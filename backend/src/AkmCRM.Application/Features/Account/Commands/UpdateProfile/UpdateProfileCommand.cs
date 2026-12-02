@@ -44,7 +44,7 @@ public class UpdateProfileCommand : IRequest<ProfileDto>, ISecuredRequest
             // user.png varsayılan görseldir, paylaşılır.
             if (oldPhoto is not null and not "user.png")
                 storage.Delete(StorageFolders.ProfilePhotos, oldPhoto);
-            await audit.AddAsync("adlı kullanıcı üyelik bilgilerini güncelledi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı üyelik bilgilerini güncelledi.", cancellationToken: cancellationToken);
             return new ProfileDto(user.Id, user.FullName, user.Email, user.ProfilePhoto);
         }
     }

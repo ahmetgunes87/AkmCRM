@@ -49,6 +49,8 @@ public class SaveAnnouncementCommand : IRequest<int>, ISecuredRequest
             }
             storage.Delete(StorageFolders.Announcements, oldImage);
             await audit.AddAsync(
+                isNew ? LogOperations.Create : LogOperations.Update,
+                LogModules.Announcements,
                 $"adlı kullanıcı tarafından #{item.Title} başlıklı duyuru {(isNew ? "eklendi" : "güncellendi")}.",
                 cancellationToken: cancellationToken
             );

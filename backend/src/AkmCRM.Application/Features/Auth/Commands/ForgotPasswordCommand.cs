@@ -34,7 +34,7 @@ public class ForgotPasswordCommand : IRequest
                     "Bu isteği siz yapmadıysanız bu e-postayı dikkate almayın; parolanız değişmez."
                 )
             );
-            await audit.AddAsync("adlı kullanıcı için parola sıfırlama bağlantısı gönderildi.", user.Id, cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı için parola sıfırlama bağlantısı gönderildi.", user.Id, cancellationToken);
         }
     }
 }

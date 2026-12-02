@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     // API aynı kökenden sunulur; yenileme çerezi SameSite=Strict kalabilir.
-    proxy: { '/api': 'http://localhost:5080' },
+    // xfwd: loglara istemcinin gerçek IP adresi yazılsın.
+    proxy: { '/api': { target: 'http://localhost:5080', xfwd: true } },
   },
 })

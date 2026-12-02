@@ -48,7 +48,7 @@ public class UpdateEmployeeOfTheMonthCommand : IRequest, ISecuredRequest
                 await notifications.WithdrawAsync(NotificationType.EmployeeOfTheMonth, item.Id, cancellationToken);
                 await notifications.EmployeeSelectedAsync(item, cancellationToken);
             }
-            await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı güncellendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.EmployeesOfTheMonth, $"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı güncellendi.", cancellationToken: cancellationToken);
         }
     }
 }

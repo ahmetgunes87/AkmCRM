@@ -48,7 +48,7 @@ public class CreatePermitCommand : IRequest<int>, ISecuredRequest
             if (type == EnumItem.PermitType.Raporlu)
                 permit.Image = await storage.SaveDocumentAsync(request.Image!, $"{StorageFolders.Reports}/{currentUser.Id}", cancellationToken);
             await permits.AddAsync(permit, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından izin {await labels.ForAsync(permit, cancellationToken)} talep edildi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Create, LogModules.Permits, $"adlı kullanıcı tarafından izin {await labels.ForAsync(permit, cancellationToken)} talep edildi.", cancellationToken: cancellationToken);
             await notifier.CreatedAsync(PersonnelPermitsOperationClaims.Update, currentUser.Id, "izin talebi", "/personnel/permits", cancellationToken);
             return permit.Id;
         }

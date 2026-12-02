@@ -32,7 +32,16 @@ npm install
 npm run dev
 ```
 
-Bağlantı dizesi ve dosya klasörü `backend/src/AkmCRM.WebApi/appsettings.Development.json` dosyasındadır. Geliştirmede yüklenen dosyalar `backend/uploads` klasöründe tutulur; bu klasör git dışındadır.
+Bağlantı dizesi, SMTP bilgileri ve şifreleme anahtarı git'e girmesin diye `appsettings` dosyalarında değil, `dotnet user-secrets` içinde tutulur (Windows'ta `%APPDATA%\Microsoft\UserSecrets\akmcrm-webapi\secrets.json`). İlk kurulumda:
+
+```powershell
+cd backend/src/AkmCRM.WebApi
+dotnet user-secrets set "ConnectionStrings:AkmCRM" "Data Source=.\SQLEXPRESS;Database=DC_AkmCRM;Integrated Security=True;TrustServerCertificate=True"
+dotnet user-secrets set "MailSettings:Server" "smtp.ornek.com"   # ayrıca SenderEmail, UserName, Password
+dotnet user-secrets list   # kontrol
+```
+
+Ayarlar API açılırken okunur; değiştirdikten sonra API'yi yeniden başlatın (`.\baslat.ps1 -ApiDurdur`, ardından yeniden başlatın). Geliştirmede yüklenen dosyalar `backend/uploads` klasöründe tutulur; bu klasör git dışındadır.
 
 Testler: `cd backend; dotnet test`
 
@@ -50,7 +59,7 @@ cd ../backend; dotnet publish src/AkmCRM.WebApi -c Release -o ../publish
 Copy-Item ../frontend/dist ../publish/wwwroot -Recurse
 ```
 
-Arayüz ve API aynı adresten sunulur. Sunucuda ortam değişkenleri tanımlanmalıdır:
+Arayüz ve API aynı adresten sunulur. user-secrets yalnızca geliştirmede okunur; sunucuda aşağıdaki ortam değişkenleri tanımlanmalıdır. Bu değerleri depodaki `appsettings.json` dosyasına yazmayın:
 
 | Değişken | Açıklama |
 |---|---|

@@ -15,6 +15,9 @@ public class OperationClaim : NArchitecture.Core.Security.Entities.OperationClai
 public class Role : Entity<int>
 {
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>Roldekilerin neler yapabildiğinin kısa özeti; yetkileri etkilemez.</summary>
+    public string Description { get; set; } = string.Empty;
     public ICollection<RoleOperationClaim> RoleOperationClaims { get; set; } = [];
     public ICollection<UserRole> UserRoles { get; set; } = [];
 }

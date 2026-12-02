@@ -63,6 +63,8 @@ public class SaveUserDetailCommand : UserDetailDto, IRequest, ISecuredRequest
             else
                 await details.UpdateAsync(detail, cancellationToken);
             await audit.AddAsync(
+                isNew ? LogOperations.Create : LogOperations.Update,
+                LogModules.Users,
                 $"adlı kullanıcı tarafından #{request.UserId} kişisel bilgileri {(isNew ? "kaydedildi" : "güncellendi")}.",
                 cancellationToken: cancellationToken
             );

@@ -31,7 +31,7 @@ public class DeleteUserCommand : IRequest, ISecuredRequest, ITransactionalReques
             user.UpdateUserId = currentUser.Id;
             await users.DeleteAsync(user, cancellationToken: cancellationToken);
             await tokens.RevokeAllAsync(user.Id, "Hesap silindi", cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından #{user.Id} {user.FullName} kullanıcısı silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Users, $"adlı kullanıcı tarafından #{user.Id} {user.FullName} kullanıcısı silindi.", cancellationToken: cancellationToken);
             permissions.Invalidate();
         }
     }

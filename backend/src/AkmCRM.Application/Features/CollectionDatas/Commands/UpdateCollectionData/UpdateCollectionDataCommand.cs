@@ -42,7 +42,7 @@ public class UpdateCollectionDataCommand : IRequest, ISecuredRequest
             item.Month = request.Month;
             await datas.UpdateAsync(item, cancellationToken);
             storage.Delete(StorageFolders.CollectionData, oldImage);
-            await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının tahsilat verisi güncellendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.CollectionDatas, $"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının tahsilat verisi güncellendi.", cancellationToken: cancellationToken);
         }
     }
 }

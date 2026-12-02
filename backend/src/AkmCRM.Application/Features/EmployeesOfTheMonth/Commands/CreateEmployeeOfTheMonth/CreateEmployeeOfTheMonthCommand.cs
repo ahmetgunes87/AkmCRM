@@ -36,7 +36,7 @@ public class CreateEmployeeOfTheMonthCommand : IRequest<int>, ISecuredRequest
             };
             await employees.AddAsync(item, cancellationToken);
             await notifications.EmployeeSelectedAsync(item, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı eklendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Create, LogModules.EmployeesOfTheMonth, $"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı eklendi.", cancellationToken: cancellationToken);
             return item.Id;
         }
     }

@@ -41,9 +41,13 @@ public class EmployeeOfTheMonth : Entity<int>
 
 public class Log : Entity<long>
 {
-    public int UserId { get; set; }
+    /// <summary>Boşsa hareket kayıtlı bir kullanıcıya ait değildir (bilinmeyen e-postayla giriş denemesi).</summary>
+    public int? UserId { get; set; }
+    public string Ip { get; set; } = string.Empty;
+    public string Operation { get; set; } = string.Empty;
+    public string Module { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;
     public DateTime Date { get; set; }
 
-    public User User { get; set; } = null!;
+    public User? User { get; set; }
 }

@@ -8,6 +8,7 @@ import { Badge, Button, Card, Confirm, ErrorState, Spinner } from './ui'
 export interface Role {
   id: number
   name: string
+  description: string
   isAdmin: boolean
   userCount: number
   claims: string[]
@@ -48,9 +49,12 @@ function Editor({ userId, catalog, roles, saved }: { userId: number; catalog: Pe
       <Card title="Roller">
         <div className="grid gap-2 p-5 sm:grid-cols-2 lg:grid-cols-3">
           {roles.map((role) => (
-            <label key={role.id} className="flex items-center gap-3 rounded-lg border border-line px-4 py-3 text-sm font-medium has-checked:border-brand has-checked:bg-brand-soft">
-              <input type="checkbox" className="size-4 accent-(--brand)" checked={roleIds.includes(role.id)} onChange={(event) => changeRoles(event.target.checked ? [...roleIds, role.id] : roleIds.filter((x) => x !== role.id))} />
-              {role.name}
+            <label key={role.id} className="flex items-start gap-3 rounded-lg border border-line px-4 py-3 text-sm has-checked:border-brand has-checked:bg-brand-soft">
+              <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--brand)" checked={roleIds.includes(role.id)} onChange={(event) => changeRoles(event.target.checked ? [...roleIds, role.id] : roleIds.filter((x) => x !== role.id))} />
+              <span className="min-w-0 wrap-anywhere">
+                <span className="font-medium">{role.name}</span>
+                {role.description && <span className="mt-0.5 block text-[13px] text-muted">{role.description}</span>}
+              </span>
             </label>
           ))}
         </div>

@@ -14,7 +14,12 @@ public interface ICurrentUser
 public interface IAuditLogger
 {
     /// <summary>Logs tablosuna kullanıcı hareketi yazar.</summary>
-    Task AddAsync(string text, int? userId = null, CancellationToken cancellationToken = default);
+    /// <param name="operation"><see cref="Domain.Constants.LogOperations"/></param>
+    /// <param name="module"><see cref="Domain.Constants.LogModules"/></param>
+    Task AddAsync(string operation, string module, string text, int? userId = null, CancellationToken cancellationToken = default);
+
+    /// <param name="userId">E-posta kayıtlı bir kullanıcıya ait değilse null.</param>
+    Task AddFailedLoginAsync(string text, int? userId);
 }
 
 public interface IFileStorage

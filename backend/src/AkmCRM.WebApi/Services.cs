@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using AkmCRM.Application.Common;
 using AkmCRM.Application.Features.Permissions;
@@ -20,10 +21,28 @@ public class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     public bool Has(string operationClaim) => Claims.Any(x => x == RoleNames.Admin || x == operationClaim);
 }
 
-public class AuditLogger(ILogRepository logs, ICurrentUser currentUser) : IAuditLogger
+public class AuditLogger(ILogRepository logs, ICurrentUser currentUser, IHttpContextAccessor accessor) : IAuditLogger
 {
-    public Task AddAsync(string text, int? userId = null, CancellationToken cancellationToken = default) =>
-        logs.AddAsync(new Log { UserId = userId ?? currentUser.Id, Text = text, Date = Clock.Now }, cancellationToken);
+    public Task AddAsync(string operation, string module, string text, int? userId = null, CancellationToken cancellationToken = default) =>
+        logs.AddAsync(Create(operation, module, text, userId ?? currentUser.Id), cancellationToken);
+
+    // İstemci bağlantıyı kesse de deneme kaydedilir.
+    public Task AddFailedLoginAsync(string text, int? userId) =>
+        logs.AddAsync(Create(LogOperations.FailedLogin, LogModules.Session, text, userId), CancellationToken.None);
+
+    private Log Create(string operation, string module, string text, int? userId)
+    {
+        IPAddress? ip = accessor.HttpContext?.Connection.RemoteIpAddress;
+        return new Log
+        {
+            UserId = userId,
+            Ip = (ip is { IsIPv4MappedToIPv6: true } ? ip.MapToIPv4() : ip)?.ToString() ?? string.Empty,
+            Operation = operation,
+            Module = module,
+            Text = text,
+            Date = Clock.Now,
+        };
+    }
 }
 
 /// <summary>

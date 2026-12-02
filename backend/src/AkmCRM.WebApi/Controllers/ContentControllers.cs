@@ -138,6 +138,9 @@ public class AuditLogsController : BaseController
     [HttpGet]
     public Task<IActionResult> GetList([FromQuery] GetAuditLogsQuery query) => Ok(query);
 
+    [HttpGet("filters")]
+    public Task<IActionResult> Filters() => Ok(new GetAuditLogFiltersQuery());
+
     [HttpPost("delete")]
     public Task<IActionResult> Delete(DeleteAuditLogsCommand command) => Ok(command);
 }

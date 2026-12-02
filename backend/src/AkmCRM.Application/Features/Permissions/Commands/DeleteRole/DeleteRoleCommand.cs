@@ -15,7 +15,7 @@ public class DeleteRoleCommand : IRequest, ISecuredRequest, ITransactionalReques
             await rules.RoleMustBeUnused(role.Id, cancellationToken);
             await roleClaims.Query().IgnoreQueryFilters().Where(x => x.RoleId == role.Id).ExecuteDeleteAsync(cancellationToken);
             await roles.DeleteAsync(role, cancellationToken: cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {role.Name} rolü silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.Permissions, $"adlı kullanıcı tarafından {role.Name} rolü silindi.", cancellationToken: cancellationToken);
             permissions.Invalidate();
         }
     }

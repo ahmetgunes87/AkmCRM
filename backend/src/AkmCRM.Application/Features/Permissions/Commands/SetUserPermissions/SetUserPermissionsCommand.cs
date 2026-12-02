@@ -49,6 +49,8 @@ public class SetUserPermissionsCommand : IRequest, ISecuredRequest, ITransaction
                 );
             string detail = string.Join(", ", overrides.Select(x => (x.IsGranted ? "+" : "-") + x.Claim));
             await audit.AddAsync(
+                LogOperations.Update,
+                LogModules.Permissions,
                 $"adlı kullanıcı tarafından #{user.Id} {user.FullName} yetkileri güncellendi. Roller: {string.Join(", ", selected.Select(x => x.Name))}."
                     + (detail.Length > 0 ? $" Özel: {detail}" : ""),
                 cancellationToken: cancellationToken

@@ -34,7 +34,7 @@ public class DecideAdvanceCommand : IRequest, ISecuredRequest
             advance.ResponseUserId = currentUser.Id;
             advance.ResponseDate = Clock.Now;
             await advances.UpdateAsync(advance, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından avans {await labels.ForAsync(advance, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Update, LogModules.Advances, $"adlı kullanıcı tarafından avans {await labels.ForAsync(advance, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
             await notifications.AdvanceDecidedAsync(advance, previous, cancellationToken);
             await notifier.DecidedAsync(advance.RequestUserId, advance.Status, "avans talebi", "/advances", cancellationToken);
         }

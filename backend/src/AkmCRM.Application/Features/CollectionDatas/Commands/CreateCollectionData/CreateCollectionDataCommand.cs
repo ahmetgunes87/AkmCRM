@@ -35,7 +35,7 @@ public class CreateCollectionDataCommand : IRequest<int>, ISecuredRequest
                 Image = await storage.SaveImageAsync(request.Image!, StorageFolders.CollectionData, 1000, 800, cancellationToken),
             };
             await datas.AddAsync(item, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının tahsilat verisi eklendi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Create, LogModules.CollectionDatas, $"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının tahsilat verisi eklendi.", cancellationToken: cancellationToken);
             return item.Id;
         }
     }

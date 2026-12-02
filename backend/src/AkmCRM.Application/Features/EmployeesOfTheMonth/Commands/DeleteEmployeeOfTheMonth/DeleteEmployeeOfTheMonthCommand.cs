@@ -12,7 +12,7 @@ public class DeleteEmployeeOfTheMonthCommand : IRequest, ISecuredRequest
             EmployeeOfTheMonth item = (await employees.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound();
             await employees.DeleteAsync(item, cancellationToken: cancellationToken);
             await notifications.WithdrawAsync(NotificationType.EmployeeOfTheMonth, item.Id, cancellationToken);
-            await audit.AddAsync($"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı silindi.", cancellationToken: cancellationToken);
+            await audit.AddAsync(LogOperations.Delete, LogModules.EmployeesOfTheMonth, $"adlı kullanıcı tarafından {item.Year} yılının {item.Month}. ayının elemanı silindi.", cancellationToken: cancellationToken);
         }
     }
 }

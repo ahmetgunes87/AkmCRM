@@ -69,6 +69,8 @@ public class SaveScanDataCommand : IRequest<long>, ISecuredRequest
             else
                 await scans.UpdateAsync(item, cancellationToken);
             await audit.AddAsync(
+                isNew ? LogOperations.Create : LogOperations.Update,
+                LogModules.ScanDatas,
                 $"adlı kullanıcı tarafından tarama verisi {AuditLabels.For(item)} {(isNew ? "eklendi" : "güncellendi")}.",
                 cancellationToken: cancellationToken
             );

@@ -116,5 +116,20 @@ public static class PermissionCatalog
         ).Distinct();
     }
 
+    /// <summary>İlk kurulumdaki rol açıklamaları; sonrasında Admin ekrandan değiştirir.</summary>
+    public static string DefaultDescription(string role) =>
+        role switch
+        {
+            RoleNames.Admin => "Tüm modüllerde tam yetkilidir. Rolleri ve kullanıcı yetkilerini yalnızca Admin düzenler.",
+            RoleNames.Manager =>
+                "Personelin izin, masraf, avans ve taleplerini görüp karara bağlar. Tüm tarama verilerini, kullanıcıları, ürünleri, belediyeleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir; panel toplamlarını görür. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+            RoleNames.Hr =>
+                "Kullanıcıları ve kişisel bilgilerini, ürünleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir. Personelin izin ve taleplerini karara bağlar, izin tablosunu görür. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+            RoleNames.Accounting => "Personelin masraf ve avanslarını görüp karara bağlar, izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+            RoleNames.Planner => "Tüm tarama verilerini görüp düzenler, yeni kayıt ekler. Personel izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+            RoleNames.Engineer or RoleNames.Scanner => "Tarama verisi ekler, yalnızca kendi kayıtlarını görüp düzenler. Kendi izin, masraf, avans ve ürün taleplerini, destek kayıtlarını oluşturur.",
+            _ => string.Empty,
+        };
+
     private static IEnumerable<string> All(string key) => Claims.Except(AddedClaims).Where(x => x.StartsWith(key + "."));
 }
