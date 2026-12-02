@@ -21,12 +21,13 @@ export interface Enums {
   dataTypes: LookupItem[]
   months: LookupItem[]
   priorities: LookupItem[]
+  personnelDocumentTypes: LookupItem[]
 }
 
 const static_ = { staleTime: 60 * 60_000 }
 const emptyEnums: Enums = {
   permitTypes: [], costTypes: [], vatRates: [], tagColors: [], experiences: [], dataTypes: [], months: [],
-  priorities: [],
+  priorities: [], personnelDocumentTypes: [],
 }
 
 export const useEnums = () => useQuery({ queryKey: ['enums'], queryFn: () => api.get<Enums>('/lookups/enums'), ...static_ }).data ?? emptyEnums

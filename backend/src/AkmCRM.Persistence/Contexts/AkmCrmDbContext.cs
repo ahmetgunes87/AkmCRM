@@ -11,6 +11,7 @@ namespace AkmCRM.Persistence.Contexts;
 public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbContext(options)
 {
     public DbSet<Advance> Advances => Set<Advance>();
+    public DbSet<AdvanceSetting> AdvanceSettings => Set<AdvanceSetting>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
     public DbSet<City> Cities => Set<City>();
     public DbSet<CollectionData> CollectionDatas => Set<CollectionData>();
@@ -21,6 +22,7 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
     public DbSet<Log> Logs => Set<Log>();
     public DbSet<Municipality> Municipalities => Set<Municipality>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<PersonnelDocument> PersonnelDocuments => Set<PersonnelDocument>();
     public DbSet<OperationClaim> OperationClaims => Set<OperationClaim>();
     public DbSet<LogArchive> LogArchives => Set<LogArchive>();
     public DbSet<OtpAuthenticator> OtpAuthenticators => Set<OtpAuthenticator>();

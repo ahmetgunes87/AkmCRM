@@ -18,6 +18,8 @@ const MyAdvances = page(() => import('./pages/Advances'), 'MyAdvancesPage')
 const PersonnelAdvances = page(() => import('./pages/Advances'), 'PersonnelAdvancesPage')
 const MyDemands = page(() => import('./pages/Demands'), 'MyDemandsPage')
 const PersonnelDemands = page(() => import('./pages/Demands'), 'PersonnelDemandsPage')
+const PersonnelFiles = page(() => import('./pages/PersonnelFiles'), 'PersonnelFilesPage')
+const PersonnelFileDetail = page(() => import('./pages/PersonnelFiles'), 'PersonnelFileDetailPage')
 const Products = page(() => import('./pages/Products'), 'ProductsPage')
 const Municipalities = page(() => import('./pages/Municipalities'), 'MunicipalitiesPage')
 const ScanDatas = page(() => import('./pages/ScanDatas'), 'ScanDatasPage')
@@ -63,6 +65,8 @@ export function App() {
           <Route path="personnel/costs" element={guard(['PersonnelCosts.Read'], <PersonnelCosts />)} />
           <Route path="personnel/advances" element={guard(['PersonnelAdvances.Read'], <PersonnelAdvances />)} />
           <Route path="personnel/demands" element={guard(['PersonnelDemands.Read'], <PersonnelDemands />)} />
+          <Route path="personnel/files" element={guard(['PersonnelFiles.Read'], <PersonnelFiles />)} />
+          <Route path="personnel/files/:userId" element={guard(['PersonnelFiles.Read'], <PersonnelFileDetail />)} />
           <Route path="products" element={guard(['Products.Read'], <Products />)} />
           <Route path="municipalities" element={guard(['Municipalities.Read'], <Municipalities />)} />
           <Route path="scan-datas" element={guard(['ScanDatas.Read', 'AllScanDatas.Read'], <ScanDatas />)} />

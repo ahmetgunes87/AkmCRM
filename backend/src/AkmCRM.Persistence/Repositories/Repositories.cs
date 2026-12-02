@@ -21,6 +21,7 @@ public abstract class AkmRepository<TEntity, TId>(AkmCrmDbContext context)
 }
 
 public class AdvanceRepository(AkmCrmDbContext c) : AkmRepository<Advance, int>(c), IAdvanceRepository;
+public class AdvanceSettingRepository(AkmCrmDbContext c) : AkmRepository<AdvanceSetting, int>(c), IAdvanceSettingRepository;
 public class AnnouncementRepository(AkmCrmDbContext c) : AkmRepository<Announcement, int>(c), IAnnouncementRepository;
 public class CityRepository(AkmCrmDbContext c) : AkmRepository<City, int>(c), ICityRepository;
 public class CollectionDataRepository(AkmCrmDbContext c) : AkmRepository<CollectionData, int>(c), ICollectionDataRepository;
@@ -30,6 +31,7 @@ public class DistrictRepository(AkmCrmDbContext c) : AkmRepository<District, int
 public class EmployeeOfTheMonthRepository(AkmCrmDbContext c) : AkmRepository<EmployeeOfTheMonth, int>(c), IEmployeeOfTheMonthRepository;
 public class LogRepository(AkmCrmDbContext c) : AkmRepository<Log, long>(c), ILogRepository;
 public class MunicipalityRepository(AkmCrmDbContext c) : AkmRepository<Municipality, int>(c), IMunicipalityRepository;
+public class PersonnelDocumentRepository(AkmCrmDbContext c) : AkmRepository<PersonnelDocument, int>(c), IPersonnelDocumentRepository;
 public class NotificationRepository(AkmCrmDbContext c) : AkmRepository<Notification, int>(c), INotificationRepository;
 public class OperationClaimRepository(AkmCrmDbContext c) : AkmRepository<OperationClaim, int>(c), IOperationClaimRepository;
 public class OtpAuthenticatorRepository(AkmCrmDbContext c) : AkmRepository<OtpAuthenticator, int>(c), IOtpAuthenticatorRepository;

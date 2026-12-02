@@ -44,6 +44,7 @@ public static class StorageFolders
     public const string Employees = "employes";
     public const string Costs = "costs";
     public const string Reports = "reports";
+    public const string PersonnelDocuments = "personnel";
 }
 
 public interface IExcelExporter

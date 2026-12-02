@@ -74,13 +74,21 @@ public class AdvanceRuleTests
     [InlineData(40000, 12000, true)]
     [InlineData(40000, 12000.01, false)]
     public void Salary_limit(decimal salary, decimal amount, bool allowed) =>
-        Assert.Equal(allowed, Record.Exception(() => AdvanceBusinessRules.MustNotExceedSalaryLimit(salary, amount)) is null);
+        Assert.Equal(allowed, Record.Exception(() => AdvanceBusinessRules.MustNotExceedSalaryLimit(salary, amount, 30)) is null);
 
     [Fact]
     public void Requests_close_after_the_fifteenth()
     {
-        AdvanceBusinessRules.MustBeWithinRequestPeriod(new DateTime(2026, 5, 15));
-        Assert.Throws<BusinessException>(() => AdvanceBusinessRules.MustBeWithinRequestPeriod(new DateTime(2026, 5, 16)));
+        AdvanceBusinessRules.MustBeWithinRequestPeriod(new DateTime(2026, 5, 15), 15);
+        Assert.Throws<BusinessException>(() => AdvanceBusinessRules.MustBeWithinRequestPeriod(new DateTime(2026, 5, 16), 15));
+    }
+
+    [Fact]
+    public void Relaxed_rule_is_applied()
+    {
+        AdvanceBusinessRules.MustBeWithinRequestPeriod(new DateTime(2026, 5, 31), 31);
+        AdvanceBusinessRules.MustNotExceedSalaryLimit(40000, 20000, 50);
+        Assert.Throws<BusinessException>(() => AdvanceBusinessRules.MustNotExceedSalaryLimit(40000, 20000.01m, 50));
     }
 }
 

@@ -20,6 +20,18 @@ public class AdvanceConfiguration : IEntityTypeConfiguration<Advance>
     }
 }
 
+public class AdvanceSettingConfiguration : IEntityTypeConfiguration<AdvanceSetting>
+{
+    public void Configure(EntityTypeBuilder<AdvanceSetting> builder)
+    {
+        builder.ToTable("AdvanceSettings");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.UpdatedDate).IsConcurrencyToken();
+        builder.HasOne(x => x.UpdateUser).WithMany().HasForeignKey(x => x.UpdateUserId);
+        builder.HasData(new AdvanceSetting { Id = AdvanceSetting.SingletonId, LastRequestDay = 15, MaxSalaryPercent = 30, CreatedDate = Seed.Date });
+    }
+}
+
 public class CostConfiguration : IEntityTypeConfiguration<Cost>
 {
     public void Configure(EntityTypeBuilder<Cost> builder)

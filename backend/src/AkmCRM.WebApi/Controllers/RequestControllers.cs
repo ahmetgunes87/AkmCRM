@@ -18,6 +18,12 @@ public class AdvancesController : BaseController
     [HttpGet("export")]
     public Task<IActionResult> Export([FromQuery] ExportAdvancesQuery query) => Excel(query, "avanslar.xlsx");
 
+    [HttpGet("settings")]
+    public Task<IActionResult> GetSettings() => Ok(new GetAdvanceSettingsQuery());
+
+    [HttpPut("settings")]
+    public Task<IActionResult> UpdateSettings(UpdateAdvanceSettingsCommand command) => NoContent(command);
+
     [HttpGet("{id:int}")]
     public Task<IActionResult> Get(int id) => Ok(new GetAdvanceByIdQuery { Id = id });
 

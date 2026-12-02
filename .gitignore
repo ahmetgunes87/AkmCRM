@@ -15,3 +15,6 @@ backend/uploads/
 *.tar.gz
 .env
 appsettings.*.local.json
+# Yayın çıktısı ve sunucuya özel ayarlar (sırlar içerir)
+/publish/
+appsettings.Production.json

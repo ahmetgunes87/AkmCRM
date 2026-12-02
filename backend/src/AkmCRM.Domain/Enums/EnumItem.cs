@@ -225,6 +225,42 @@ namespace AkmCRM.Domain.Enums
             Tamamlandi = 2
         }
 
+        public enum PersonnelDocumentType
+        {
+            [Display(Name = "Nüfus cüzdanı fotokopisi")]
+            Kimlik = 1,
+            [Display(Name = "Vesikalık fotoğraf")]
+            Fotograf = 2,
+            [Display(Name = "İkametgâh belgesi")]
+            Ikametgah = 3,
+            [Display(Name = "Diploma")]
+            Diploma = 4,
+            [Display(Name = "Adli sicil kaydı")]
+            AdliSicil = 5,
+            [Display(Name = "İşe giriş sağlık raporu")]
+            SaglikRaporu = 6,
+            [Display(Name = "SGK işe giriş bildirgesi")]
+            SgkGiris = 7,
+            [Display(Name = "İş sözleşmesi")]
+            IsSozlesmesi = 8,
+            [Display(Name = "Askerlik durum belgesi")]
+            Askerlik = 9,
+            [Display(Name = "Sürücü belgesi")]
+            Ehliyet = 10,
+            [Display(Name = "İSG eğitim sertifikası")]
+            IsgEgitim = 11,
+            [Display(Name = "Mesleki yeterlilik belgesi")]
+            MeslekiYeterlilik = 12,
+            [Display(Name = "Periyodik sağlık muayenesi")]
+            PeriyodikMuayene = 13,
+            [Display(Name = "Zimmet tutanağı")]
+            Zimmet = 14,
+            [Display(Name = "SGK işten ayrılış bildirgesi")]
+            SgkCikis = 15,
+            [Display(Name = "Diğer")]
+            Diger = 99
+        }
+
         public static string GetDisplayName(this Enum enumValue)
         {
             return enumValue.GetType()

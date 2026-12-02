@@ -1,5 +1,5 @@
 import {
-  Award, Banknote, Bell, CalendarDays, CalendarRange, ChartColumn, ChevronDown, ClipboardList, HandCoins, Landmark, LayoutDashboard, LifeBuoy, LogOut,
+  Award, Banknote, FolderOpen, Bell, CalendarDays, CalendarRange, ChartColumn, ChevronDown, ClipboardList, HandCoins, Landmark, LayoutDashboard, LifeBuoy, LogOut,
   Megaphone, Menu, Moon, Package, ReceiptText, ScanLine, ScrollText, ShieldCheck, ShoppingBasket, Sun, UserRound, Users, WalletCards, X, type LucideIcon,
 } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
@@ -40,6 +40,7 @@ const groups: { label?: string; items: Item[] }[] = [
       { to: '/personnel/costs', label: 'Personel Masrafları', icon: WalletCards, any: ['PersonnelCosts.Read'] },
       { to: '/personnel/advances', label: 'Personel Avansları', icon: Banknote, any: ['PersonnelAdvances.Read'] },
       { to: '/personnel/demands', label: 'Personel Talepleri', icon: ClipboardList, any: ['PersonnelDemands.Read'] },
+      { to: '/personnel/files', label: 'Özlük Dosyaları', icon: FolderOpen, any: ['PersonnelFiles.Read'] },
     ],
   },
   {

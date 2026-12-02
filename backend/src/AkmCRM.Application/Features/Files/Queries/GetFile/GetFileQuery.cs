@@ -1,3 +1,5 @@
+using AkmCRM.Application.Features.PersonnelFiles;
+
 namespace AkmCRM.Application.Features.Files;
 
 /// <summary>Yüklenmiş dosyanın fiziksel yolunu, erişim yetkisini doğrulayarak döner.</summary>
@@ -21,6 +23,8 @@ public class GetFileQuery : IRequest<string>, ISecuredRequest
                 // Masraf fişleri ve sağlık raporları kişiye özeldir.
                 [StorageFolders.Costs, var owner, _] => IsOwner(owner) || currentUser.Has(PersonnelCostsOperationClaims.Read),
                 [StorageFolders.Reports, var owner, _] => IsOwner(owner) || currentUser.Has(PersonnelPermitsOperationClaims.Read),
+                // Özlük belgeleri yalnızca yetkililerce görülür.
+                [StorageFolders.PersonnelDocuments, _, _] => currentUser.Has(PersonnelFilesOperationClaims.Read),
                 _ => false,
             };
             Guard.Authorize(allowed);

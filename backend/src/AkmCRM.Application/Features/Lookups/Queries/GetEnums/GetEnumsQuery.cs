@@ -14,7 +14,8 @@ public class GetEnumsQuery : IRequest<EnumsDto>, ISecuredRequest
             List<EnumItem.Experience>(),
             List<EnumItem.DataType>(),
             List<EnumItem.Months>(),
-            List<EnumItem.PriorityLevel>()
+            List<EnumItem.PriorityLevel>(),
+            List<EnumItem.PersonnelDocumentType>()
         );
 
         private static List<LookupItem> List<T>()

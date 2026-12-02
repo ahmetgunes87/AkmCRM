@@ -79,6 +79,46 @@ namespace AkmCRM.Persistence.Migrations
                     b.ToTable("Advances", (string)null);
                 });
 
+            modelBuilder.Entity("AkmCRM.Domain.Entities.AdvanceSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("LastRequestDay")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("MaxSalaryPercent")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int?>("UpdateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdateUserId");
+
+                    b.ToTable("AdvanceSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastRequestDay = (byte)15,
+                            MaxSalaryPercent = (byte)30
+                        });
+                });
+
             modelBuilder.Entity("AkmCRM.Domain.Entities.Announcement", b =>
                 {
                     b.Property<int>("Id")
@@ -1048,6 +1088,30 @@ namespace AkmCRM.Persistence.Migrations
                             Id = 72,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Municipalities.Delete"
+                        },
+                        new
+                        {
+                            Id = 73,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "PersonnelFiles.Read"
+                        },
+                        new
+                        {
+                            Id = 74,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "PersonnelFiles.Create"
+                        },
+                        new
+                        {
+                            Id = 75,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "PersonnelFiles.Update"
+                        },
+                        new
+                        {
+                            Id = 76,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "PersonnelFiles.Delete"
                         });
                 });
 
@@ -1201,6 +1265,71 @@ namespace AkmCRM.Persistence.Migrations
                     b.HasIndex("ResponseUserId");
 
                     b.ToTable("Permits", (string)null);
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PersonnelDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("DocumentType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("ExpirationDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Explanation")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("UpdateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreateUserId");
+
+                    b.HasIndex("ExpirationDate")
+                        .HasFilter("[DeletedDate] IS NULL AND [ExpirationDate] IS NOT NULL");
+
+                    b.HasIndex("UpdateUserId");
+
+                    b.HasIndex("UserId", "DocumentType")
+                        .HasFilter("[DeletedDate] IS NULL");
+
+                    b.ToTable("PersonnelDocuments", (string)null);
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.Product", b =>
@@ -3055,6 +3184,16 @@ namespace AkmCRM.Persistence.Migrations
                     b.Navigation("ResponseUser");
                 });
 
+            modelBuilder.Entity("AkmCRM.Domain.Entities.AdvanceSetting", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.User", "UpdateUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("UpdateUser");
+                });
+
             modelBuilder.Entity("AkmCRM.Domain.Entities.Announcement", b =>
                 {
                     b.HasOne("AkmCRM.Domain.Entities.User", "CreateUser")
@@ -3228,6 +3367,32 @@ namespace AkmCRM.Persistence.Migrations
                     b.Navigation("RequestUser");
 
                     b.Navigation("ResponseUser");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PersonnelDocument", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.User", "CreateUser")
+                        .WithMany()
+                        .HasForeignKey("CreateUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("AkmCRM.Domain.Entities.User", "UpdateUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("AkmCRM.Domain.Entities.User", "User")
+                        .WithMany("PersonnelDocuments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("CreateUser");
+
+                    b.Navigation("UpdateUser");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.RefreshToken", b =>
@@ -3434,6 +3599,8 @@ namespace AkmCRM.Persistence.Migrations
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.User", b =>
                 {
+                    b.Navigation("PersonnelDocuments");
+
                     b.Navigation("UserDetail");
 
                     b.Navigation("UserOperationClaims");

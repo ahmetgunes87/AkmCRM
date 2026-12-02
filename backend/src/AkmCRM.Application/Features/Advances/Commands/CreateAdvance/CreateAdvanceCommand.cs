@@ -22,8 +22,9 @@ public class CreateAdvanceCommand : IRequest<int>, ISecuredRequest
         public async Task<int> Handle(CreateAdvanceCommand request, CancellationToken cancellationToken)
         {
             DateTime now = Clock.Now;
-            AdvanceBusinessRules.MustBeWithinRequestPeriod(now);
-            await rules.MustNotExceedSalaryLimit(currentUser.Id, request.Amount, cancellationToken);
+            AdvanceSetting setting = await rules.GetSettingsAsync(cancellationToken);
+            AdvanceBusinessRules.MustBeWithinRequestPeriod(now, setting.LastRequestDay);
+            await rules.MustNotExceedSalaryLimit(currentUser.Id, request.Amount, setting.MaxSalaryPercent, cancellationToken);
             await rules.MustBeFirstRequestOfMonth(currentUser.Id, now, cancellationToken);
             Advance advance = new()
             {

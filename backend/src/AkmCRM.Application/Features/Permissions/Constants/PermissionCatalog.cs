@@ -6,6 +6,7 @@ using AkmCRM.Application.Features.Dashboard;
 using AkmCRM.Application.Features.Demands;
 using AkmCRM.Application.Features.EmployeesOfTheMonth;
 using AkmCRM.Application.Features.Municipalities;
+using AkmCRM.Application.Features.PersonnelFiles;
 using AkmCRM.Application.Features.Products;
 using AkmCRM.Application.Features.ScanDatas;
 using AkmCRM.Application.Features.Tickets;
@@ -37,6 +38,7 @@ public static class PermissionCatalog
         new(PersonnelCostsOperationClaims.Section, "Personel masrafları", "Personel", [R, U, D]),
         new(PersonnelAdvancesOperationClaims.Section, "Personel avansları", "Personel", [R, U, D]),
         new(PersonnelDemandsOperationClaims.Section, "Personel talepleri", "Personel", [R, U, D]),
+        new(PersonnelFilesOperationClaims.Section, "Personel özlük dosyaları", "Personel", [R, C, U, D]),
         new(ScanDatasOperationClaims.Section, "Tarama verileri (kendi kayıtları)", "Operasyon", [R, C, U, D]),
         new(AllScanDatasOperationClaims.Section, "Tarama verileri (tüm kayıtlar)", "Operasyon", [R, U, D]),
         new(UsersOperationClaims.Section, "Kullanıcılar", "Yönetim", [R, C, U, D]),
@@ -65,6 +67,10 @@ public static class PermissionCatalog
         MunicipalitiesOperationClaims.Create,
         MunicipalitiesOperationClaims.Update,
         MunicipalitiesOperationClaims.Delete,
+        PersonnelFilesOperationClaims.Read,
+        PersonnelFilesOperationClaims.Create,
+        PersonnelFilesOperationClaims.Update,
+        PersonnelFilesOperationClaims.Delete,
     ];
 
     public static readonly IReadOnlyList<string> Claims =

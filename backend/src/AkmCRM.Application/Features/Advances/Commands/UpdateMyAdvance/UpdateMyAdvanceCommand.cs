@@ -28,13 +28,14 @@ public class UpdateMyAdvanceCommand : IRequest, ISecuredRequest
             Advance advance = (await advances.GetAsync(x => x.Id == request.Id, cancellationToken: cancellationToken)).EnsureFound("Avans");
             Guard.OwnerCanEdit(advance.RequestUserId == currentUser.Id, advance.Status);
             Guard.SameVersion(advance.UpdatedDate, request.Version);
-            await rules.MustNotExceedSalaryLimit(currentUser.Id, request.Amount, cancellationToken);
+            AdvanceSetting setting = await rules.GetSettingsAsync(cancellationToken);
+            await rules.MustNotExceedSalaryLimit(currentUser.Id, request.Amount, setting.MaxSalaryPercent, cancellationToken);
 
             bool resubmitted = advance.Status == false;
             if (resubmitted)
             {
                 DateTime now = Clock.Now;
-                AdvanceBusinessRules.MustBeWithinRequestPeriod(now);
+                AdvanceBusinessRules.MustBeWithinRequestPeriod(now, setting.LastRequestDay);
                 await rules.MustBeFirstRequestOfMonth(currentUser.Id, now, cancellationToken, exceptId: advance.Id);
                 advance.Status = null;
                 advance.RequestDate = now.Date;

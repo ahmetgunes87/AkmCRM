@@ -5,6 +5,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } fr
 import { CheckField, FilterSelect, FormActions, PasswordField, SelectField, TextField, useApiForm } from '../components/form'
 import { Avatar, Badge, Button, Card, Confirm, cx, ErrorState, IconButton, ListCard, PageHeader, Spinner, Tabs } from '../components/ui'
 import { UserPermissionsPanel } from '../components/UserPermissions'
+import { PersonnelFilePanel } from './PersonnelFiles'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { fmtDate, toDateInput } from '../lib/format'
@@ -146,16 +147,17 @@ export function UserEditPage() {
   const isNew = id === 'new'
   const { pathname } = useLocation()
   const permissions = pathname.endsWith('/permissions')
+  const files = pathname.endsWith('/files') && can('PersonnelFiles.Read')
   const { data: user, error, isPending } = useQuery({ queryKey: ['users', 'detail', id], queryFn: () => api.get<User>(`/users/${id}`), enabled: !isNew })
   if (!isNew && isPending) return <Spinner />
   if (error) return <ErrorState error={error} />
   const base = `/users/${id}`
   return (
-    <div className={cx('mx-auto', permissions ? 'max-w-5xl' : 'max-w-3xl')}>
+    <div className={cx('mx-auto', permissions || files ? 'max-w-5xl' : 'max-w-3xl')}>
       <Link to="/users" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft size={16} /> Kullanıcılar</Link>
       <PageHeader title={isNew ? 'Kullanıcı ekle' : user!.fullName} description={user?.email} />
-      {!isNew && <Tabs items={[{ to: base, label: 'Hesap' }, ...(can('UserDetails.Read') ? [{ to: `${base}/personal`, label: 'Kişisel bilgiler' }] : []), ...(auth!.isAdmin ? [{ to: `${base}/permissions`, label: 'Yetkiler' }] : [])]} />}
-      {permissions && auth!.isAdmin ? <UserPermissionsPanel key={id} userId={Number(id)} /> : (
+      {!isNew && <Tabs items={[{ to: base, label: 'Hesap' }, ...(can('UserDetails.Read') ? [{ to: `${base}/personal`, label: 'Kişisel bilgiler' }] : []), ...(can('PersonnelFiles.Read') ? [{ to: `${base}/files`, label: 'Özlük dosyası' }] : []), ...(auth!.isAdmin ? [{ to: `${base}/permissions`, label: 'Yetkiler' }] : [])]} />}
+      {permissions && auth!.isAdmin ? <UserPermissionsPanel key={id} userId={Number(id)} /> : files && !isNew ? <PersonnelFilePanel key={id} userId={Number(id)} /> : (
         <Card className="p-5 sm:p-6">
           {isNew ? <AccountForm /> : (
             <Routes>

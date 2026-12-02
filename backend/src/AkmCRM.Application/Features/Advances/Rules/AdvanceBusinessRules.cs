@@ -1,29 +1,36 @@
 namespace AkmCRM.Application.Features.Advances;
 
-public class AdvanceBusinessRules(IAdvanceRepository advances, IUserDetailRepository details) : BaseBusinessRules
+public class AdvanceBusinessRules(IAdvanceRepository advances, IUserDetailRepository details, IAdvanceSettingRepository settings) : BaseBusinessRules
 {
-    public const int LastRequestDay = 15;
-    public const decimal MaxSalaryRatio = 0.30m;
+    public const byte DefaultLastRequestDay = 15;
+    public const byte DefaultMaxSalaryPercent = 30;
 
-    public static void MustBeWithinRequestPeriod(DateTime now)
+    public static void MustBeWithinRequestPeriod(DateTime now, int lastRequestDay)
     {
-        if (now.Day > LastRequestDay)
-            throw new BusinessException($"Ayın {LastRequestDay}'inden sonra avans talebinde bulunamazsınız!");
+        if (now.Day > lastRequestDay)
+            throw new BusinessException(lastRequestDay == 1
+                ? "Avans talebi yalnızca ayın 1. günü yapılabilir!"
+                : $"Avans talebi her ayın 1-{lastRequestDay}. günleri arasında yapılabilir!");
     }
 
-    public static void MustNotExceedSalaryLimit(decimal salary, decimal amount)
+    public static void MustNotExceedSalaryLimit(decimal salary, decimal amount, int maxSalaryPercent)
     {
-        decimal maxAllowed = Math.Ceiling(salary * MaxSalaryRatio);
+        decimal maxAllowed = Math.Ceiling(salary * maxSalaryPercent / 100m);
         if (amount > maxAllowed)
-            throw new BusinessException($"Maaşınızın %30'u olan {maxAllowed} TL'den fazlasını talep edemezsiniz.");
+            throw new BusinessException($"Maaşınızın %{maxSalaryPercent} oranı olan {maxAllowed} TL'den fazlasını talep edemezsiniz.");
     }
 
-    public async Task MustNotExceedSalaryLimit(int userId, decimal amount, CancellationToken cancellationToken)
+    /// <summary>Kayıt yoksa varsayılan kural (ayın 15'i, %30) geçerlidir.</summary>
+    public async Task<AdvanceSetting> GetSettingsAsync(CancellationToken cancellationToken) =>
+        await settings.GetAsync(x => x.Id == AdvanceSetting.SingletonId, enableTracking: false, cancellationToken: cancellationToken)
+        ?? new AdvanceSetting { Id = AdvanceSetting.SingletonId, LastRequestDay = DefaultLastRequestDay, MaxSalaryPercent = DefaultMaxSalaryPercent };
+
+    public async Task MustNotExceedSalaryLimit(int userId, decimal amount, int maxSalaryPercent, CancellationToken cancellationToken)
     {
         UserDetail detail =
             await details.GetAsync(x => x.Id == userId, enableTracking: false, cancellationToken: cancellationToken)
             ?? throw new BusinessException("Maaş bilginiz tanımlı değil. İnsan Kaynakları ile iletişime geçin.");
-        MustNotExceedSalaryLimit(detail.Salary, amount);
+        MustNotExceedSalaryLimit(detail.Salary, amount, maxSalaryPercent);
     }
 
     public async Task MustBeFirstRequestOfMonth(int userId, DateTime now, CancellationToken cancellationToken, int exceptId = 0)

@@ -8,5 +8,6 @@ public record EnumsDto(
     List<LookupItem> Experiences,
     List<LookupItem> DataTypes,
     List<LookupItem> Months,
-    List<LookupItem> Priorities
+    List<LookupItem> Priorities,
+    List<LookupItem> PersonnelDocumentTypes
 );
