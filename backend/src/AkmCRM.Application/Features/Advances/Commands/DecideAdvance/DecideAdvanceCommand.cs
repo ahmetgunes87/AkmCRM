@@ -19,7 +19,7 @@ public class DecideAdvanceCommand : IRequest, ISecuredRequest
         }
     }
 
-    public class Handler(IAdvanceRepository advances, ICurrentUser currentUser, RequestNotifier notifier, NotificationService notifications, IAuditLogger audit, AuditLabels labels) : IRequestHandler<DecideAdvanceCommand>
+    public class Handler(IAdvanceRepository advances, ICurrentUser currentUser, NotificationService notifications, IAuditLogger audit, AuditLabels labels) : IRequestHandler<DecideAdvanceCommand>
     {
         public async Task Handle(DecideAdvanceCommand request, CancellationToken cancellationToken)
         {
@@ -36,7 +36,6 @@ public class DecideAdvanceCommand : IRequest, ISecuredRequest
             await advances.UpdateAsync(advance, cancellationToken);
             await audit.AddAsync(LogOperations.Update, LogModules.Advances, $"adlı kullanıcı tarafından avans {await labels.ForAsync(advance, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
             await notifications.AdvanceDecidedAsync(advance, previous, cancellationToken);
-            await notifier.DecidedAsync(advance.RequestUserId, advance.Status, "avans talebi", "/advances", cancellationToken);
         }
     }
 }

@@ -1,5 +1,6 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useBulkStatus } from '../components/BulkStatus'
 import { CheckField, FileField, FormActions, TextArea, TextField, useApiForm } from '../components/form'
 import { AuthImage, Badge, Button, Confirm, Details, IconButton, ListCard, Modal, PageHeader } from '../components/ui'
 import { api, toFormData } from '../lib/api'
@@ -48,11 +49,15 @@ export function AnnouncementsPage() {
   const [editing, setEditing] = useState<Announcement | 'new'>()
   const [selected, setSelected] = useState<Announcement>()
   const [deleting, setDeleting] = useState<Announcement>()
+  const bulk = useBulkStatus<Announcement>({
+    path: '/announcements', invalidate: ['announcements'], noun: 'duyuru', enabled: can('Announcements.Update'),
+    active: 'Yayına al', passive: 'Taslağa al', done: ['yayına alındı', 'taslağa alındı'],
+  })
   const remove = useAction((id: number) => api.delete(`/announcements/${id}`), { invalidate: ['announcements'], success: 'Duyuru silindi.', onSuccess: () => setDeleting(undefined) })
   return (
     <>
       <PageHeader title="Duyurular" actions={can('Announcements.Create') && <Button icon={<Plus size={17} />} onClick={() => setEditing('new')}>Duyuru ekle</Button>} />
-      <ListCard list={list} rowKey={(x) => x.id} onRowClick={setSelected} empty="Henüz duyuru yok" columns={[
+      <ListCard list={list} rowKey={(x) => x.id} onRowClick={setSelected} empty="Henüz duyuru yok" selection={bulk.selection} bar={bulk.bar} columns={[
         { header: 'Başlık', cell: (x) => <span className="font-medium">{x.title}</span> },
         { header: 'Tarih', cell: (x) => fmtDate(x.date), className: 'tabular-nums' },
         { header: 'Ekleyen', cell: (x) => x.createUserFullName },

@@ -7,6 +7,7 @@ using AkmCRM.Application.Features.Demands;
 using AkmCRM.Application.Features.EmployeesOfTheMonth;
 using AkmCRM.Application.Features.Municipalities;
 using AkmCRM.Application.Features.PersonnelFiles;
+using AkmCRM.Application.Features.Polls;
 using AkmCRM.Application.Features.Products;
 using AkmCRM.Application.Features.ScanDatas;
 using AkmCRM.Application.Features.Tickets;
@@ -46,6 +47,8 @@ public static class PermissionCatalog
         new(ProductsOperationClaims.Section, "Ürünler", "Yönetim", [R, C, U, D]),
         new(MunicipalitiesOperationClaims.Section, "Belediyeler", "Yönetim", [R, C, U, D]),
         new(AnnouncementsOperationClaims.Section, "Duyurular", "Yönetim", [R, C, U, D]),
+        new(PollsOperationClaims.Section, "Anketler (yönetim)", "Yönetim", [C, U, D]),
+        new(PollVotesOperationClaims.Section, "Anket oy ayrıntıları (kim neye oy verdi)", "Yönetim", [R]),
         new(EmployeesOfTheMonthOperationClaims.Section, "Ayın elemanları", "Yönetim", [R, C, U, D]),
         new(CollectionDatasOperationClaims.Section, "Tahsilat verileri", "Yönetim", [R, C, U, D]),
         new(AuditLogsOperationClaims.Section, "Loglar", "Yönetim", [R, D]),
@@ -71,6 +74,10 @@ public static class PermissionCatalog
         PersonnelFilesOperationClaims.Create,
         PersonnelFilesOperationClaims.Update,
         PersonnelFilesOperationClaims.Delete,
+        PollsOperationClaims.Create,
+        PollsOperationClaims.Update,
+        PollsOperationClaims.Delete,
+        PollVotesOperationClaims.Read,
     ];
 
     public static readonly IReadOnlyList<string> Claims =
@@ -126,14 +133,14 @@ public static class PermissionCatalog
     public static string DefaultDescription(string role) =>
         role switch
         {
-            RoleNames.Admin => "Tüm modüllerde tam yetkilidir. Rolleri ve kullanıcı yetkilerini yalnızca Admin düzenler.",
+            RoleNames.Admin => "Tüm modüllerde tam yetkilidir. Rolleri, kullanıcı yetkilerini ve avans kuralını (son talep günü, maaş oranı) yalnızca Admin düzenler.",
             RoleNames.Manager =>
-                "Personelin izin, masraf, avans ve taleplerini görüp karara bağlar. Tüm tarama verilerini, kullanıcıları, ürünleri, belediyeleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir; panel toplamlarını görür. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+                "Personelin izin, masraf, avans ve ürün taleplerini karara bağlar. Tarama verilerini, kullanıcıları, özlük dosyalarını, ürünleri, belediyeleri, duyuruları, anketleri (oy ayrıntıları dahil), ayın elemanlarını ve tahsilat verilerini yönetir; panel toplamlarını ve tüm destek kayıtlarını görür.",
             RoleNames.Hr =>
-                "Kullanıcıları ve kişisel bilgilerini, ürünleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir. Personelin izin ve taleplerini karara bağlar, izin tablosunu görür. Kendi taleplerini ve destek kayıtlarını oluşturur.",
-            RoleNames.Accounting => "Personelin masraf ve avanslarını görüp karara bağlar, izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur.",
-            RoleNames.Planner => "Tüm tarama verilerini görüp düzenler, yeni kayıt ekler. Personel izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur.",
-            RoleNames.Engineer or RoleNames.Scanner => "Tarama verisi ekler, yalnızca kendi kayıtlarını görüp düzenler. Kendi izin, masraf, avans ve ürün taleplerini, destek kayıtlarını oluşturur.",
+                "Kullanıcıları, kişisel bilgilerini ve özlük dosyalarını, ürünleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir. Personelin izin ve ürün taleplerini karara bağlar, izin tablosunu görür. Kendi taleplerini ve destek kayıtlarını oluşturur, anketlere oy verir.",
+            RoleNames.Accounting => "Personelin masraf ve avanslarını karara bağlar, izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur, anketlere oy verir.",
+            RoleNames.Planner => "Tüm tarama verilerini görüp düzenler, yeni kayıt ekler. Personel izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur, anketlere oy verir.",
+            RoleNames.Engineer or RoleNames.Scanner => "Tarama verisi ekler, yalnızca kendi kayıtlarını görüp düzenler. Kendi izin, masraf, avans ve ürün taleplerini, destek kayıtlarını oluşturur, anketlere oy verir.",
             _ => string.Empty,
         };
 

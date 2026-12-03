@@ -15,7 +15,7 @@ export function NotificationsPage() {
   if (page && !page.items.length && list.pageIndex > 0 && !query.isPlaceholderData) list.setPageIndex(Math.max(page.pages - 1, 0))
   return (
     <>
-      <PageHeader title="Bildirimler" description="Size veya departmanınıza açılan destekler, taleplerinizin sonuçları ve ayın elemanı seçimleri."
+      <PageHeader title="Bildirimler" description="Destekler, taleplerinizin sonuçları, onay bekleyen işler, belge süreleri ve özel günler."
         actions={
           <>
             <Button variant="secondary" icon={<CheckCheck size={17} />} disabled={!unread} loading={readAll.isPending} onClick={() => readAll.mutate()}>Tümünü okundu say</Button>

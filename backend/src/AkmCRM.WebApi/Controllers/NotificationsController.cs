@@ -22,6 +22,10 @@ public class NotificationsController : BaseController
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteNotificationsCommand { Id = id });
 
+    /// <summary>Günlük hatırlatmaları hemen çalıştırır (Admin).</summary>
+    [HttpPost("reminders/run")]
+    public Task<IActionResult> RunReminders() => Ok(new RunRemindersCommand());
+
     [HttpDelete("read")]
     public Task<IActionResult> DeleteRead() => NoContent(new DeleteNotificationsCommand());
 }

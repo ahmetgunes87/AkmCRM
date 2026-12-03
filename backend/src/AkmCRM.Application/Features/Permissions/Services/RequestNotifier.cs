@@ -1,46 +1,48 @@
 namespace AkmCRM.Application.Features.Permissions;
 
-/// <summary>Yeni talebi onaylayabilecek kişilere, sonucu da talep sahibine bildirir. Tutar ve kişisel bilgi içermez.</summary>
-public class RequestNotifier(IUserRepository users, IUserRoleRepository userRoles, PermissionService permissions, IEmailQueue queue)
+/// <summary>
+/// Yeni (veya yeniden onaya gönderilen) talebi onaylayabilecek kişilere uygulama içi bildirim gönderir. E-posta gönderilmez;
+/// talebin sonucu talep sahibine <see cref="Notifications.NotificationService"/> ile bildirilir. Tutar ve kişisel bilgi içermez.
+/// </summary>
+public class RequestNotifier(IUserRepository users, IUserRoleRepository userRoles, PermissionService permissions, INotificationRepository notifications)
 {
-    public async Task CreatedAsync(string approverClaim, int requestUserId, string kind, string path, CancellationToken cancellationToken)
+    private readonly Dictionary<string, List<int>> _holders = [];
+
+    public async Task CreatedAsync(NotificationType type, int requestId, string approverClaim, int requestUserId, string kind, string path,
+        CancellationToken cancellationToken)
     {
-        if (!queue.IsEnabled)
-            return;
         string requester = await users.Query().Where(x => x.Id == requestUserId).Select(x => x.FullName).FirstAsync(cancellationToken);
-
-        var candidates = await users.Query()
-            .Where(x => x.IsActive && x.Id != requestUserId)
-            .Where(x => x.UserRoles.Any(r => r.Role.RoleOperationClaims.Any(c => c.OperationClaim.Name == approverClaim))
-                || x.UserOperationClaims.Any(c => c.IsGranted && c.OperationClaim.Name == approverClaim))
-            .Select(x => new { x.Id, x.FullName, x.Email })
-            .ToListAsync(cancellationToken);
-        List<(string, string)> to = [];
-        foreach (var candidate in candidates)
-            if ((await permissions.GetAsync(candidate.Id, cancellationToken)).Claims.Contains(approverClaim))
-                to.Add((candidate.FullName, candidate.Email));
+        List<int> to = (await HoldersAsync(approverClaim, cancellationToken)).Where(x => x != requestUserId).ToList();
         if (to.Count == 0)
-            to = (await userRoles.Query().Where(x => x.Role.Name == RoleNames.Admin && x.User.IsActive)
-                .Select(x => new { x.User.FullName, x.User.Email }).ToListAsync(cancellationToken))
-                .Select(x => (x.FullName, x.Email)).ToList();
-        Send(to, $"Onay bekleyen {kind}", $"{requester} yeni bir {kind} oluşturdu.", path);
-    }
-
-    public async Task DecidedAsync(int requestUserId, bool? status, string kind, string path, CancellationToken cancellationToken)
-    {
-        if (!queue.IsEnabled || status is null)
             return;
-        var user = await users.Query().Where(x => x.Id == requestUserId && x.IsActive).Select(x => new { x.FullName, x.Email }).FirstOrDefaultAsync(cancellationToken);
-        if (user is not null)
-            Send([(user.FullName, user.Email)], $"{Capitalize(kind)} sonuçlandı", $"Oluşturduğunuz {kind} {(status.Value ? "onaylandı" : "reddedildi")}.", path);
+        await notifications.AddRangeAsync(to.Select(userId => new Notification
+        {
+            UserId = userId,
+            Type = type,
+            RelatedId = requestId,
+            Title = $"Onay bekleyen {kind}",
+            Message = $"{requester} onayınızı bekleyen bir {kind} gönderdi.",
+            Path = path,
+        }).ToList(), cancellationToken);
     }
 
-    private void Send(List<(string, string)> to, string subject, string text, string path)
+    /// <summary>Yetkiyi fiilen taşıyan aktif kullanıcılar; kimse yoksa Admin'ler.</summary>
+    public async Task<List<int>> HoldersAsync(string claim, CancellationToken cancellationToken)
     {
-        // Alıcılar birbirinin adresini görmesin.
-        foreach (var recipient in to)
-            queue.Enqueue(new EmailMessage([recipient], subject, $"Merhaba {recipient.Item1},\n\n{text}", path, "Uygulamada aç"));
+        if (_holders.TryGetValue(claim, out List<int>? cached))
+            return cached;
+        List<int> candidates = await users.Query()
+            .Where(x => x.IsActive && x.DeletedDate == null)
+            .Where(x => x.UserRoles.Any(r => r.Role.RoleOperationClaims.Any(c => c.OperationClaim.Name == claim))
+                || x.UserOperationClaims.Any(c => c.IsGranted && c.OperationClaim.Name == claim))
+            .Select(x => x.Id).ToListAsync(cancellationToken);
+        List<int> result = [];
+        foreach (int id in candidates)
+            if ((await permissions.GetAsync(id, cancellationToken)).Claims.Contains(claim))
+                result.Add(id);
+        if (result.Count == 0)
+            result = await userRoles.Query().Where(x => x.Role.Name == RoleNames.Admin && x.User.IsActive && x.User.DeletedDate == null)
+                .Select(x => x.UserId).Distinct().ToListAsync(cancellationToken);
+        return _holders[claim] = result;
     }
-
-    private static string Capitalize(string value) => char.ToUpper(value[0], new System.Globalization.CultureInfo("tr-TR")) + value[1..];
 }

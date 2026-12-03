@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useBulkStatus } from '../components/BulkStatus'
 import { CheckField, FilterSelect, FormActions, SelectField, TextField, useApiForm } from '../components/form'
 import { Badge, Button, Card, Confirm, Empty, ErrorState, IconButton, Modal, PageHeader, SearchInput, Spinner, Table } from '../components/ui'
 import { api } from '../lib/api'
@@ -52,6 +53,10 @@ export function MunicipalitiesPage() {
   const [deleting, setDeleting] = useState<Municipality>()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
+  const bulk = useBulkStatus<Municipality>({ path: '/municipalities', invalidate, noun: 'belediye', enabled: can('Municipalities.Update') })
+  const clearSelection = bulk.selection?.onChange
+  // Arama/filtre değişince seçim temizlenir: görünmeyen kayıtlar yanlışlıkla değişmesin.
+  useEffect(() => clearSelection?.([]), [search, status])
   const remove = useAction((id: number) => api.delete(`/municipalities/${id}`), { invalidate, success: 'Belediye silindi.', onSuccess: () => setDeleting(undefined) })
   const term = search.trim().toLocaleLowerCase('tr')
   const rows = (data ?? []).filter((x) => (!status || String(x.status) === status) && `${x.name} ${x.cityName} ${x.townName}`.toLocaleLowerCase('tr').includes(term))
@@ -66,8 +71,9 @@ export function MunicipalitiesPage() {
               <FilterSelect label="Tüm durumlar" options={[{ id: 'true', name: 'Aktif' }, { id: 'false', name: 'Pasif' }]} value={status} onChange={setStatus} />
               <span className="ml-auto text-sm text-muted tabular-nums">{rows.length} belediye</span>
             </div>
+            {bulk.bar}
             {!rows.length ? <Empty title="Belediye bulunamadı" /> : (
-              <Table rows={rows} rowKey={(x) => x.id} onRowClick={can('Municipalities.Update') ? setEditing : undefined} columns={[
+              <Table rows={rows} rowKey={(x) => x.id} onRowClick={can('Municipalities.Update') ? setEditing : undefined} selection={bulk.selection} columns={[
                 { header: 'Belediye', cell: (x) => <span className="font-medium">{x.name}</span> },
                 { header: 'İl', cell: (x) => x.cityName },
                 { header: 'İlçe', cell: (x) => x.townName },

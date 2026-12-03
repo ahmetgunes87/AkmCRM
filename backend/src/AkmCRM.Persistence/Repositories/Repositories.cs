@@ -32,6 +32,9 @@ public class EmployeeOfTheMonthRepository(AkmCrmDbContext c) : AkmRepository<Emp
 public class LogRepository(AkmCrmDbContext c) : AkmRepository<Log, long>(c), ILogRepository;
 public class MunicipalityRepository(AkmCrmDbContext c) : AkmRepository<Municipality, int>(c), IMunicipalityRepository;
 public class PersonnelDocumentRepository(AkmCrmDbContext c) : AkmRepository<PersonnelDocument, int>(c), IPersonnelDocumentRepository;
+public class PollRepository(AkmCrmDbContext c) : AkmRepository<Poll, int>(c), IPollRepository;
+public class PollOptionRepository(AkmCrmDbContext c) : AkmRepository<PollOption, int>(c), IPollOptionRepository;
+public class PollVoteRepository(AkmCrmDbContext c) : AkmRepository<PollVote, int>(c), IPollVoteRepository;
 public class NotificationRepository(AkmCrmDbContext c) : AkmRepository<Notification, int>(c), INotificationRepository;
 public class OperationClaimRepository(AkmCrmDbContext c) : AkmRepository<OperationClaim, int>(c), IOperationClaimRepository;
 public class OtpAuthenticatorRepository(AkmCrmDbContext c) : AkmRepository<OtpAuthenticator, int>(c), IOtpAuthenticatorRepository;

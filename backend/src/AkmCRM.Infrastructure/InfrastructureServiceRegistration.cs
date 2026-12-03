@@ -15,6 +15,7 @@ public static class InfrastructureServiceRegistration
         services.AddSingleton<IEmailQueue>(x => x.GetRequiredService<EmailQueue>());
         services.AddHostedService(x => x.GetRequiredService<EmailQueue>());
         services.AddHostedService<LogArchiveWorker>();
+        services.AddHostedService<ReminderWorker>();
         return services;
     }
 }

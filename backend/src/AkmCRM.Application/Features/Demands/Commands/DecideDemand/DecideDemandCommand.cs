@@ -22,7 +22,7 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
         }
     }
 
-    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, RequestNotifier notifier, NotificationService notifications, IAuditLogger audit, AuditLabels labels)
+    public class Handler(IDemandRepository demands, IProductRepository products, ICurrentUser currentUser, NotificationService notifications, IAuditLogger audit, AuditLabels labels)
         : IRequestHandler<DecideDemandCommand>
     {
         public async Task Handle(DecideDemandCommand request, CancellationToken cancellationToken)
@@ -55,7 +55,6 @@ public class DecideDemandCommand : IRequest, ISecuredRequest, ITransactionalRequ
             await demands.UpdateAsync(demand, cancellationToken);
             await audit.AddAsync(LogOperations.Update, LogModules.Demands, $"adlı kullanıcı tarafından talep {await labels.ForAsync(demand, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
             await notifications.DemandDecidedAsync(demand, previous, cancellationToken);
-            await notifier.DecidedAsync(demand.RequestUserId, demand.Status, "ürün talebi", "/demands", cancellationToken);
         }
     }
 }

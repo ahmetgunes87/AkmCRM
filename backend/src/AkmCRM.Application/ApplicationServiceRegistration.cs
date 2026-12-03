@@ -38,6 +38,7 @@ public static class ApplicationServiceRegistration
         services.AddScoped<RequestNotifier>();
         services.AddScoped<AuditLabels>();
         services.AddScoped<NotificationService>();
+        services.AddScoped<ReminderService>();
         services.AddScoped<IOtpAuthenticatorHelper, OtpNetOtpAuthenticatorHelper>();
         services.AddScoped<OtpService>();
         services.AddScoped<PasswordResetService>();

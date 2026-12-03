@@ -43,6 +43,10 @@ public class AnnouncementsController : BaseController
 
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteAnnouncementCommand { Id = id });
+
+    /// <summary>Seçilen kayıtları toplu aktif/pasif yapar; değişen kayıt sayısını döner.</summary>
+    [HttpPut("status")]
+    public Task<IActionResult> SetStatus(SetAnnouncementsStatusCommand command) => Ok(command);
 }
 
 [Route("api/employees-of-the-month")]
@@ -106,6 +110,14 @@ public class ProductsController : BaseController
 
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteProductCommand { Id = id });
+
+    /// <summary>Seçilen kayıtları toplu aktif/pasif yapar; değişen kayıt sayısını döner.</summary>
+    [HttpPut("status")]
+    public Task<IActionResult> SetStatus(SetProductsStatusCommand command) => Ok(command);
+
+    /// <summary>Sürükle-bırak sıralaması: tüm ürün Id'leri yeni sırayla.</summary>
+    [HttpPut("order")]
+    public Task<IActionResult> Reorder(ReorderProductsCommand command) => Ok(command);
 }
 
 [Route("api/municipalities")]
@@ -130,6 +142,10 @@ public class MunicipalitiesController : BaseController
 
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteMunicipalityCommand { Id = id });
+
+    /// <summary>Seçilen kayıtları toplu aktif/pasif yapar; değişen kayıt sayısını döner.</summary>
+    [HttpPut("status")]
+    public Task<IActionResult> SetStatus(SetMunicipalitiesStatusCommand command) => Ok(command);
 }
 
 [Route("api/audit-logs")]

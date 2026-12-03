@@ -26,7 +26,7 @@ public class SavePersonnelDocumentCommand : IRequest<int>, ISecuredRequest
         }
     }
 
-    public class Handler(IPersonnelDocumentRepository documents, IUserRepository users, IFileStorage storage, ICurrentUser currentUser, IAuditLogger audit)
+    public class Handler(IPersonnelDocumentRepository documents, IUserRepository users, IFileStorage storage, ICurrentUser currentUser, IAuditLogger audit, NotificationService notifications)
         : IRequestHandler<SavePersonnelDocumentCommand, int>
     {
         public async Task<int> Handle(SavePersonnelDocumentCommand request, CancellationToken cancellationToken)
@@ -51,7 +51,10 @@ public class SavePersonnelDocumentCommand : IRequest<int>, ISecuredRequest
             }
             item.DocumentType = request.DocumentType;
             item.Title = string.IsNullOrWhiteSpace(request.Title) ? null : request.Title.Trim();
+            bool dateChanged = request.Id != 0 && item.ExpirationDate != request.ExpirationDate?.Date;
             item.ExpirationDate = request.ExpirationDate?.Date;
+            if (dateChanged)
+                item.ReminderStage = PersonnelDocumentReminder.None;
             item.Explanation = string.IsNullOrWhiteSpace(request.Explanation) ? null : request.Explanation.Trim();
             try
             {
@@ -69,6 +72,8 @@ public class SavePersonnelDocumentCommand : IRequest<int>, ISecuredRequest
             }
             if (request.Id != 0 && request.File is not null)
                 storage.Delete(folder, oldFile);
+            if (dateChanged)
+                await WithdrawRemindersAsync(notifications, item.Id, cancellationToken);
 
             string name = PersonnelDocumentTypes.Name(item.DocumentType, item.Title);
             await audit.AddAsync(
@@ -78,6 +83,12 @@ public class SavePersonnelDocumentCommand : IRequest<int>, ISecuredRequest
                 cancellationToken: cancellationToken
             );
             return item.Id;
+        }
+
+        public static async Task WithdrawRemindersAsync(NotificationService notifications, int documentId, CancellationToken cancellationToken)
+        {
+            await notifications.WithdrawAsync(NotificationType.DocumentExpiring, documentId, cancellationToken);
+            await notifications.WithdrawAsync(NotificationType.DocumentExpired, documentId, cancellationToken);
         }
 
         public static string Folder(int userId) => $"{StorageFolders.PersonnelDocuments}/{userId}";

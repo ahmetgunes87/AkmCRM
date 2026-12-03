@@ -35,7 +35,7 @@ public class CreateDemandCommand : IRequest<int>, ISecuredRequest
             };
             await demands.AddAsync(demand, cancellationToken);
             await audit.AddAsync(LogOperations.Create, LogModules.Demands, $"adlı kullanıcı tarafından talep {await labels.ForAsync(demand, cancellationToken)} girildi.", cancellationToken: cancellationToken);
-            await notifier.CreatedAsync(PersonnelDemandsOperationClaims.Update, currentUser.Id, "ürün talebi", "/personnel/demands", cancellationToken);
+            await notifier.CreatedAsync(NotificationType.DemandRequested, demand.Id, PersonnelDemandsOperationClaims.Update, currentUser.Id, "ürün talebi", "/personnel/demands", cancellationToken);
             return demand.Id;
         }
     }

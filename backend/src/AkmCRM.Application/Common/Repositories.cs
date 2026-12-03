@@ -15,6 +15,9 @@ public interface IEmployeeOfTheMonthRepository : IAsyncRepository<EmployeeOfTheM
 public interface ILogRepository : IAsyncRepository<Log, long>;
 public interface IMunicipalityRepository : IAsyncRepository<Municipality, int>;
 public interface IPersonnelDocumentRepository : IAsyncRepository<PersonnelDocument, int>;
+public interface IPollRepository : IAsyncRepository<Poll, int>;
+public interface IPollOptionRepository : IAsyncRepository<PollOption, int>;
+public interface IPollVoteRepository : IAsyncRepository<PollVote, int>;
 public interface INotificationRepository : IAsyncRepository<Notification, int>;
 public interface IOperationClaimRepository : IAsyncRepository<OperationClaim, int>;
 public interface IOtpAuthenticatorRepository : IAsyncRepository<OtpAuthenticator, int>;

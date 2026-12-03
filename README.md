@@ -66,8 +66,8 @@ Arayüz ve API aynı adresten sunulur. user-secrets yalnızca geliştirmede okun
 | `ConnectionStrings__AkmCRM` | SQL Server bağlantı dizesi |
 | `TokenOptions__SecurityKey` | En az 64 karakterlik rastgele anahtar |
 | `Encryption__Key` | 32 baytlık base64 şifreleme anahtarı. **Kaybedilirse TC, IBAN, maaş ve doğrulama anahtarları geri getirilemez**; yedeklerden ayrı saklayın. Geliştirmede `dotnet user-secrets` içindedir. |
-| `App__Url` | E-postalardaki bağlantıların adresi |
-| `MailSettings__Server`, `__Port`, `__SenderEmail`, `__UserName`, `__Password` | SMTP; boşsa e-posta gönderilmez |
+| `App__Url` | Şifre sıfırlama e-postasındaki bağlantının adresi |
+| `MailSettings__Server`, `__Port`, `__SenderEmail`, `__UserName`, `__Password` | SMTP; yalnızca şifre sıfırlama e-postaları için kullanılır (diğer bildirimler uygulama içidir). Boşsa e-posta gönderilmez |
 | `LogArchive__KeepDays` | Logların arşivlenmeden tutulacağı gün (varsayılan 365, 0 kapalı) |
 | `FileStorage__Root` | Yüklenen dosyaların klasörü (canlıdaki eski `Content/images` içeriği buraya taşınmalı) |
 

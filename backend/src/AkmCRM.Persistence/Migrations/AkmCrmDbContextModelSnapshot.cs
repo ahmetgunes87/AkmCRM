@@ -1112,6 +1112,30 @@ namespace AkmCRM.Persistence.Migrations
                             Id = 76,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "PersonnelFiles.Delete"
+                        },
+                        new
+                        {
+                            Id = 77,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Polls.Create"
+                        },
+                        new
+                        {
+                            Id = 78,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Polls.Update"
+                        },
+                        new
+                        {
+                            Id = 79,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Polls.Delete"
+                        },
+                        new
+                        {
+                            Id = 80,
+                            CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "PollVotes.Read"
                         });
                 });
 
@@ -1304,6 +1328,9 @@ namespace AkmCRM.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<byte>("ReminderStage")
+                        .HasColumnType("tinyint");
+
                     b.Property<string>("Title")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -1330,6 +1357,132 @@ namespace AkmCRM.Persistence.Migrations
                         .HasFilter("[DeletedDate] IS NULL");
 
                     b.ToTable("PersonnelDocuments", (string)null);
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.Poll", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Explanation")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MultipleChoice")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("UpdateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreateUserId");
+
+                    b.HasIndex("UpdateUserId");
+
+                    b.ToTable("Polls", (string)null);
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PollOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Order")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("PollId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PollId");
+
+                    b.ToTable("PollOptions", (string)null);
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PollVote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PollId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PollOptionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("PollId", "UserId")
+                        .HasFilter("[DeletedDate] IS NULL");
+
+                    b.HasIndex("PollOptionId", "UserId")
+                        .IsUnique()
+                        .HasFilter("[DeletedDate] IS NULL");
+
+                    b.ToTable("PollVotes", (string)null);
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.Product", b =>
@@ -1469,49 +1622,49 @@ namespace AkmCRM.Persistence.Migrations
                         {
                             Id = 1,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Tüm modüllerde tam yetkilidir. Rolleri ve kullanıcı yetkilerini yalnızca Admin düzenler.",
+                            Description = "Tüm modüllerde tam yetkilidir. Rolleri, kullanıcı yetkilerini ve avans kuralını (son talep günü, maaş oranı) yalnızca Admin düzenler.",
                             Name = "Admin"
                         },
                         new
                         {
                             Id = 2,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Personelin izin, masraf, avans ve taleplerini görüp karara bağlar. Tüm tarama verilerini, kullanıcıları, ürünleri, belediyeleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir; panel toplamlarını görür. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+                            Description = "Personelin izin, masraf, avans ve ürün taleplerini karara bağlar. Tarama verilerini, kullanıcıları, özlük dosyalarını, ürünleri, belediyeleri, duyuruları, anketleri (oy ayrıntıları dahil), ayın elemanlarını ve tahsilat verilerini yönetir; panel toplamlarını ve tüm destek kayıtlarını görür.",
                             Name = "Yönetici"
                         },
                         new
                         {
                             Id = 3,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Tarama verisi ekler, yalnızca kendi kayıtlarını görüp düzenler. Kendi izin, masraf, avans ve ürün taleplerini, destek kayıtlarını oluşturur.",
+                            Description = "Tarama verisi ekler, yalnızca kendi kayıtlarını görüp düzenler. Kendi izin, masraf, avans ve ürün taleplerini, destek kayıtlarını oluşturur, anketlere oy verir.",
                             Name = "Tarama Elemani"
                         },
                         new
                         {
                             Id = 4,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Kullanıcıları ve kişisel bilgilerini, ürünleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir. Personelin izin ve taleplerini karara bağlar, izin tablosunu görür. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+                            Description = "Kullanıcıları, kişisel bilgilerini ve özlük dosyalarını, ürünleri, duyuruları, ayın elemanlarını ve tahsilat verilerini yönetir. Personelin izin ve ürün taleplerini karara bağlar, izin tablosunu görür. Kendi taleplerini ve destek kayıtlarını oluşturur, anketlere oy verir.",
                             Name = "Insan Kaynaklari"
                         },
                         new
                         {
                             Id = 5,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Tarama verisi ekler, yalnızca kendi kayıtlarını görüp düzenler. Kendi izin, masraf, avans ve ürün taleplerini, destek kayıtlarını oluşturur.",
+                            Description = "Tarama verisi ekler, yalnızca kendi kayıtlarını görüp düzenler. Kendi izin, masraf, avans ve ürün taleplerini, destek kayıtlarını oluşturur, anketlere oy verir.",
                             Name = "Mühendis"
                         },
                         new
                         {
                             Id = 6,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Personelin masraf ve avanslarını görüp karara bağlar, izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+                            Description = "Personelin masraf ve avanslarını karara bağlar, izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur, anketlere oy verir.",
                             Name = "Muhasebe"
                         },
                         new
                         {
                             Id = 7,
                             CreatedDate = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Tüm tarama verilerini görüp düzenler, yeni kayıt ekler. Personel izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur.",
+                            Description = "Tüm tarama verilerini görüp düzenler, yeni kayıt ekler. Personel izinlerini görüntüler. Kendi taleplerini ve destek kayıtlarını oluşturur, anketlere oy verir.",
                             Name = "Planlama Uzmani"
                         });
                 });
@@ -3395,6 +3548,62 @@ namespace AkmCRM.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AkmCRM.Domain.Entities.Poll", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.User", "CreateUser")
+                        .WithMany()
+                        .HasForeignKey("CreateUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("AkmCRM.Domain.Entities.User", "UpdateUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("CreateUser");
+
+                    b.Navigation("UpdateUser");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PollOption", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.Poll", "Poll")
+                        .WithMany("Options")
+                        .HasForeignKey("PollId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Poll");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PollVote", b =>
+                {
+                    b.HasOne("AkmCRM.Domain.Entities.Poll", "Poll")
+                        .WithMany("Votes")
+                        .HasForeignKey("PollId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("AkmCRM.Domain.Entities.PollOption", "Option")
+                        .WithMany("Votes")
+                        .HasForeignKey("PollOptionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("AkmCRM.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Option");
+
+                    b.Navigation("Poll");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("AkmCRM.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("AkmCRM.Domain.Entities.User", null)
@@ -3583,6 +3792,18 @@ namespace AkmCRM.Persistence.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.Poll", b =>
+                {
+                    b.Navigation("Options");
+
+                    b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("AkmCRM.Domain.Entities.PollOption", b =>
+                {
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("AkmCRM.Domain.Entities.Role", b =>

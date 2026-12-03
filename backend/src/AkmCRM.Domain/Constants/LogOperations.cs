@@ -32,10 +32,11 @@ public static class LogModules
     public const string EmployeesOfTheMonth = "Ayın Elemanları";
     public const string CollectionDatas = "Tahsilat Verileri";
     public const string PersonnelFiles = "Özlük Dosyaları";
+    public const string Polls = "Anketler";
 
     public static readonly IReadOnlyList<string> All =
     [
         Session, Account, Tickets, Permits, Costs, Advances, Demands, ScanDatas, Users, Permissions, Products, Municipalities, Announcements,
-        EmployeesOfTheMonth, CollectionDatas, PersonnelFiles,
+        EmployeesOfTheMonth, CollectionDatas, PersonnelFiles, Polls,
     ];
 }

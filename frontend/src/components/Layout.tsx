@@ -1,6 +1,6 @@
 import {
   Award, Banknote, FolderOpen, Bell, CalendarDays, CalendarRange, ChartColumn, ChevronDown, ClipboardList, HandCoins, Landmark, LayoutDashboard, LifeBuoy, LogOut,
-  Megaphone, Menu, Moon, Package, ReceiptText, ScanLine, ScrollText, ShieldCheck, ShoppingBasket, Sun, UserRound, Users, WalletCards, X, type LucideIcon,
+  Megaphone, Menu, Moon, Package, ReceiptText, ScanLine, ScrollText, ShieldCheck, ShoppingBasket, Sun, UserRound, Users, Vote, WalletCards, X, type LucideIcon,
 } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
@@ -21,6 +21,7 @@ const groups: { label?: string; items: Item[] }[] = [
     items: [
       { to: '/', label: 'Kontrol Paneli', icon: LayoutDashboard, end: true },
       { to: '/notifications', label: 'Bildirimler', icon: Bell },
+      { to: '/polls', label: 'Anketler', icon: Vote },
       { to: '/tickets', label: 'Destek', icon: LifeBuoy, any: ['Tickets.Read', 'AllTickets.Read'] },
     ],
   },

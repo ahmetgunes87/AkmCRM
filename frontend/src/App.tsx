@@ -33,6 +33,7 @@ const Collections = page(() => import('./pages/MonthlyImages'), 'CollectionsPage
 const Tickets = page(() => import('./pages/Tickets'), 'TicketsPage')
 const TicketDetail = page(() => import('./pages/Tickets'), 'TicketDetailPage')
 const Notifications = page(() => import('./pages/Notifications'), 'NotificationsPage')
+const Polls = page(() => import('./pages/Polls'), 'PollsPage')
 const Logs = page(() => import('./pages/Logs'), 'LogsPage')
 
 
@@ -56,6 +57,7 @@ export function App() {
           <Route index element={<Dashboard />} />
           <Route path="account/*" element={<Account />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="polls" element={<Polls />} />
           <Route path="permits" element={guard(['MyPermits.Read'], <MyPermits />)} />
           <Route path="costs" element={guard(['MyCosts.Read'], <MyCosts />)} />
           <Route path="advances" element={guard(['MyAdvances.Read'], <MyAdvances />)} />

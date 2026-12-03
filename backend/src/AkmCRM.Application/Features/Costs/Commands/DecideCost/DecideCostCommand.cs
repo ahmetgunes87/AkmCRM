@@ -8,7 +8,7 @@ public class DecideCostCommand : IRequest, ISecuredRequest
     public bool? Status { get; set; }
     string[] ISecuredRequest.Roles => [PersonnelCostsOperationClaims.Update];
 
-    public class Handler(ICostRepository costs, ICurrentUser currentUser, RequestNotifier notifier, NotificationService notifications, IAuditLogger audit, AuditLabels labels) : IRequestHandler<DecideCostCommand>
+    public class Handler(ICostRepository costs, ICurrentUser currentUser, NotificationService notifications, IAuditLogger audit, AuditLabels labels) : IRequestHandler<DecideCostCommand>
     {
         public async Task Handle(DecideCostCommand request, CancellationToken cancellationToken)
         {
@@ -23,7 +23,6 @@ public class DecideCostCommand : IRequest, ISecuredRequest
             await costs.UpdateAsync(cost, cancellationToken);
             await audit.AddAsync(LogOperations.Update, LogModules.Costs, $"adlı kullanıcı tarafından masraf {await labels.ForAsync(cost, cancellationToken)} düzenlendi.", cancellationToken: cancellationToken);
             await notifications.CostDecidedAsync(cost, previous, cancellationToken);
-            await notifier.DecidedAsync(cost.RequestUserId, cost.Status, "masraf talebi", "/costs", cancellationToken);
         }
     }
 }

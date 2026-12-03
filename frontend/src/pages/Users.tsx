@@ -5,6 +5,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } fr
 import { CheckField, FilterSelect, FormActions, PasswordField, SelectField, TextField, useApiForm } from '../components/form'
 import { Avatar, Badge, Button, Card, Confirm, cx, ErrorState, IconButton, ListCard, PageHeader, Spinner, Tabs } from '../components/ui'
 import { UserPermissionsPanel } from '../components/UserPermissions'
+import { useBulkStatus } from '../components/BulkStatus'
 import { PersonnelFilePanel } from './PersonnelFiles'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -49,10 +50,15 @@ export function UsersPage() {
   const navigate = useNavigate()
   const roles = useDepartments()
   const list = useList<UserRow>('users', '/users', { isActive: 'true' })
+  const bulk = useBulkStatus<UserRow>({
+    path: '/users', invalidate: ['users', 'user-lookup', 'permissions'], noun: 'kullanıcı', enabled: can('Users.Update'),
+    canSelect: (x) => x.id !== auth!.id && (auth!.isAdmin || !x.roles.includes('Admin')),
+    confirmPassive: (count) => `Seçilen ${count} hesap pasif yapılacak ve açık oturumları kapatılacak. Pasif hesaplar giriş yapamaz.`,
+  })
   return (
     <>
       <PageHeader title="Kullanıcılar" actions={can('Users.Create') && <Button icon={<Plus size={17} />} onClick={() => navigate('/users/new')}>Kullanıcı ekle</Button>} />
-      <ListCard list={list} rowKey={(x) => x.id} onRowClick={(x) => navigate(`/users/${x.id}`)} empty="Kullanıcı yok"
+      <ListCard list={list} rowKey={(x) => x.id} onRowClick={(x) => navigate(`/users/${x.id}`)} empty="Kullanıcı yok" selection={bulk.selection} bar={bulk.bar}
         toolbar={
           <>
             <FilterSelect label="Tüm roller" options={roles} value={String(list.filters.roleId ?? '')} onChange={(roleId) => list.setFilters({ roleId })} />

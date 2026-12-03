@@ -23,10 +23,19 @@ public class PersonnelDocument : Entity<int>
     public DateTime? ExpirationDate { get; set; }
 
     public string? Explanation { get; set; }
+
+    /// <summary>Gönderilmiş süre hatırlatması (<see cref="PersonnelDocumentReminder"/>). Geçerlilik tarihi değişince sıfırlanır.</summary>
+    public byte ReminderStage { get; set; }
+
     public int CreateUserId { get; set; }
     public int? UpdateUserId { get; set; }
 
     public User User { get; set; } = null!;
     public User CreateUser { get; set; } = null!;
     public User? UpdateUser { get; set; }
+}
+
+public static class PersonnelDocumentReminder
+{
+    public const byte None = 0, Expiring = 1, Expired = 2;
 }

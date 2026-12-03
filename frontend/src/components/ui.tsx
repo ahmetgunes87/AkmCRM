@@ -244,14 +244,37 @@ export interface Column<T> {
   className?: string
 }
 
-export function Table<T>({ columns, rows, rowKey, onRowClick, dim }: {
-  columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; onRowClick?: (row: T) => void; dim?: boolean
+/** Satır seçimi: seçili anahtarlar ve değişince çağrılan fonksiyon. canSelect false dönen satırda kutu çıkmaz. */
+export interface Selection<T> {
+  selected: (string | number)[]
+  onChange: (keys: (string | number)[]) => void
+  canSelect?: (row: T) => boolean
+}
+
+export function Table<T>({ columns, rows, rowKey, onRowClick, dim, selection, rowClassName }: {
+  columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; onRowClick?: (row: T) => void; dim?: boolean; selection?: Selection<T>
+  rowClassName?: (row: T) => string | false | undefined
 }) {
+  const selectable = selection ? rows.filter((row) => selection.canSelect?.(row) ?? true).map(rowKey) : []
+  const chosen = new Set(selection?.selected)
+  const all = selectable.length > 0 && selectable.every((key) => chosen.has(key))
+  const some = !all && selectable.some((key) => chosen.has(key))
+  const toggle = (key: string | number, on: boolean) => selection!.onChange(on ? [...selection!.selected, key] : selection!.selected.filter((x) => x !== key))
+  const box = 'size-4 cursor-pointer align-middle accent-(--brand)'
   return (
     <div className="overflow-x-auto">
       <table className={cx('w-full text-sm transition-opacity max-md:min-w-[42rem]', dim && 'opacity-60')}>
         <thead>
           <tr className="border-b border-line bg-sunken text-left text-[13px] text-muted">
+            {selection && (
+              <th scope="col" className="w-10 py-2.5 pr-0 pl-5">
+                <input type="checkbox" aria-label="Tümünü seç" className={box} disabled={!selectable.length} checked={all}
+                  ref={(input) => { if (input) input.indeterminate = some }}
+                  onChange={(event) => selection.onChange(event.target.checked
+                    ? [...new Set([...selection.selected, ...selectable])]
+                    : selection.selected.filter((x) => !selectable.includes(x)))} />
+              </th>
+            )}
             {columns.map((column, i) => (
               <th key={i} scope="col" className={cx('px-4 py-2.5 font-medium whitespace-nowrap first:pl-5 last:pr-5', column.align === 'right' && 'text-right', column.className)}>{column.header}</th>
             ))}
@@ -265,8 +288,15 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, dim }: {
                 // Satır içindeki düğme ve bağlantılar kendi işini yapar.
                 if (!(event.target as HTMLElement).closest('button,a,input,label')) onRowClick(row)
               })}
-              className={cx(onRowClick && 'cursor-pointer hover:bg-sunken')}
+              className={cx(onRowClick && 'cursor-pointer hover:bg-sunken', chosen.has(rowKey(row)) && 'bg-brand-soft/40', rowClassName?.(row))}
             >
+              {selection && (
+                <td className="w-10 py-3 pr-0 pl-5 align-middle" onClick={(event) => event.stopPropagation()}>
+                  {(selection.canSelect?.(row) ?? true) && (
+                    <input type="checkbox" aria-label="Seç" className={box} checked={chosen.has(rowKey(row))} onChange={(event) => toggle(rowKey(row), event.target.checked)} />
+                  )}
+                </td>
+              )}
               {columns.map((column, i) => (
                 <td key={i} className={cx('px-4 py-3 align-middle first:pl-5 last:pr-5', column.align === 'right' && 'text-right tabular-nums', column.className)}>{column.cell(row)}</td>
               ))}
@@ -290,11 +320,15 @@ export function SearchInput({ value, onChange }: { value: string; onChange: (val
   )
 }
 
-export function ListCard<T>({ list, columns, rowKey, onRowClick, toolbar, empty, searchable = true }: {
+export function ListCard<T>({ list, columns, rowKey, onRowClick, toolbar, empty, searchable = true, selection, bar }: {
   list: ListState<T>; columns: Column<T>[]; rowKey: (row: T) => string | number; onRowClick?: (row: T) => void
-  toolbar?: ReactNode; empty: string; searchable?: boolean
+  toolbar?: ReactNode; empty: string; searchable?: boolean; selection?: Selection<T>; bar?: ReactNode
 }) {
   const { query, page } = list
+  // Sayfa, arama veya filtre değişince seçim temizlenir: görünmeyen kayıtlar yanlışlıkla değişmesin.
+  const listKey = JSON.stringify([list.pageIndex, list.search, list.filters])
+  const clear = selection?.onChange
+  useEffect(() => clear?.([]), [listKey])
   const filtered = list.search !== '' || Object.values(list.filters).some((x) => (Array.isArray(x) ? x.length : x))
   return (
     <Card>
@@ -304,11 +338,12 @@ export function ListCard<T>({ list, columns, rowKey, onRowClick, toolbar, empty,
           {toolbar}
         </div>
       )}
+      {bar}
       {query.isPending ? <Spinner /> : query.isError ? <ErrorState error={query.error} onRetry={() => void query.refetch()} /> : !page?.items.length ? (
         <Empty title={filtered ? 'Aramanızla eşleşen kayıt yok' : empty} hint={filtered ? 'Filtreleri değiştirip tekrar deneyin.' : undefined} />
       ) : (
         <>
-          <Table columns={columns} rows={page.items} rowKey={rowKey} onRowClick={onRowClick} dim={query.isPlaceholderData} />
+          <Table columns={columns} rows={page.items} rowKey={rowKey} onRowClick={onRowClick} dim={query.isPlaceholderData} selection={selection} />
           <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-2.5 text-[13px] text-muted">
             <span className="tabular-nums">
               {page.count.toLocaleString('tr-TR')} kayıttan {page.index * page.size + 1}-{page.index * page.size + page.items.length} arası

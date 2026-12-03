@@ -29,6 +29,10 @@ public class UsersController : BaseController
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete(int id) => NoContent(new DeleteUserCommand { Id = id });
 
+    /// <summary>Seçilen kayıtları toplu aktif/pasif yapar; değişen kayıt sayısını döner.</summary>
+    [HttpPut("status")]
+    public Task<IActionResult> SetStatus(SetUsersStatusCommand command) => Ok(command);
+
     [HttpGet("{id:int}/detail")]
     public Task<IActionResult> GetDetail(int id) => Ok(new GetUserDetailQuery { UserId = id });
 

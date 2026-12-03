@@ -23,6 +23,9 @@ public class AkmCrmDbContext(DbContextOptions<AkmCrmDbContext> options) : DbCont
     public DbSet<Municipality> Municipalities => Set<Municipality>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<PersonnelDocument> PersonnelDocuments => Set<PersonnelDocument>();
+    public DbSet<Poll> Polls => Set<Poll>();
+    public DbSet<PollOption> PollOptions => Set<PollOption>();
+    public DbSet<PollVote> PollVotes => Set<PollVote>();
     public DbSet<OperationClaim> OperationClaims => Set<OperationClaim>();
     public DbSet<LogArchive> LogArchives => Set<LogArchive>();
     public DbSet<OtpAuthenticator> OtpAuthenticators => Set<OtpAuthenticator>();

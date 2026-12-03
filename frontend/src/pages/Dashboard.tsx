@@ -9,6 +9,7 @@ import { useAuth } from '../lib/auth'
 import { fmtDate, fmtDateTime, fmtNumber, months } from '../lib/format'
 import { nameOf, useEnums } from '../lib/queries'
 import type { Announcement } from './Announcements'
+import { LatestPollCard } from './Polls'
 import type { PermitSummary } from './Permits'
 
 interface Dashboard {
@@ -63,6 +64,7 @@ export function DashboardPage() {
       )}
 
       <div className="grid gap-5 lg:grid-cols-3">
+        <LatestPollCard className="lg:col-span-3" />
         <Card title="Duyurular" className={showPermits ? 'lg:col-span-2' : 'lg:col-span-3'}>
           {data.announcements.length ? (
             <ul className="max-h-80 divide-y divide-line overflow-y-auto">

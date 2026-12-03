@@ -80,7 +80,7 @@ public class UpdateMyPermitCommand : IRequest, ISecuredRequest
                 storage.Delete(folder, oldImage);
             await audit.AddAsync(LogOperations.Update, LogModules.Permits, $"adlı kullanıcı izin talebini {await labels.ForAsync(permit, cancellationToken)} güncelledi.", cancellationToken: cancellationToken);
             if (resubmitted)
-                await notifier.CreatedAsync(PersonnelPermitsOperationClaims.Update, currentUser.Id, "izin talebi", "/personnel/permits", cancellationToken);
+                await notifier.CreatedAsync(NotificationType.PermitRequested, permit.Id, PersonnelPermitsOperationClaims.Update, currentUser.Id, "izin talebi", "/personnel/permits", cancellationToken);
         }
     }
 }

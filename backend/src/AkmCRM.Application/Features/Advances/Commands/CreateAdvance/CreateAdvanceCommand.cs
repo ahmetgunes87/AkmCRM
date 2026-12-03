@@ -35,7 +35,7 @@ public class CreateAdvanceCommand : IRequest<int>, ISecuredRequest
             };
             await advances.AddAsync(advance, cancellationToken);
             await audit.AddAsync(LogOperations.Create, LogModules.Advances, $"adlı kullanıcı tarafından avans {await labels.ForAsync(advance, cancellationToken)} talep edildi.", cancellationToken: cancellationToken);
-            await notifier.CreatedAsync(PersonnelAdvancesOperationClaims.Update, currentUser.Id, "avans talebi", "/personnel/advances", cancellationToken);
+            await notifier.CreatedAsync(NotificationType.AdvanceRequested, advance.Id, PersonnelAdvancesOperationClaims.Update, currentUser.Id, "avans talebi", "/personnel/advances", cancellationToken);
             return advance.Id;
         }
     }

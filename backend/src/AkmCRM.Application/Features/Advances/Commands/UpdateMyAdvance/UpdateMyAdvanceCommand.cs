@@ -48,7 +48,7 @@ public class UpdateMyAdvanceCommand : IRequest, ISecuredRequest
             await advances.UpdateAsync(advance, cancellationToken);
             await audit.AddAsync(LogOperations.Update, LogModules.Advances, $"adlı kullanıcı avans talebini {await labels.ForAsync(advance, cancellationToken)} güncelledi.", cancellationToken: cancellationToken);
             if (resubmitted)
-                await notifier.CreatedAsync(PersonnelAdvancesOperationClaims.Update, currentUser.Id, "avans talebi", "/personnel/advances", cancellationToken);
+                await notifier.CreatedAsync(NotificationType.AdvanceRequested, advance.Id, PersonnelAdvancesOperationClaims.Update, currentUser.Id, "avans talebi", "/personnel/advances", cancellationToken);
         }
     }
 }

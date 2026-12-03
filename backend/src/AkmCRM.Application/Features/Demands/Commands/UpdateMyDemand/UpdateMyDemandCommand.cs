@@ -50,7 +50,7 @@ public class UpdateMyDemandCommand : IRequest, ISecuredRequest
             await demands.UpdateAsync(demand, cancellationToken);
             await audit.AddAsync(LogOperations.Update, LogModules.Demands, $"adlı kullanıcı ürün talebini {await labels.ForAsync(demand, cancellationToken)} güncelledi.", cancellationToken: cancellationToken);
             if (resubmitted)
-                await notifier.CreatedAsync(PersonnelDemandsOperationClaims.Update, currentUser.Id, "ürün talebi", "/personnel/demands", cancellationToken);
+                await notifier.CreatedAsync(NotificationType.DemandRequested, demand.Id, PersonnelDemandsOperationClaims.Update, currentUser.Id, "ürün talebi", "/personnel/demands", cancellationToken);
         }
     }
 }

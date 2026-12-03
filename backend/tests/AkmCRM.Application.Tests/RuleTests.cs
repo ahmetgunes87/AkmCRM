@@ -1,6 +1,7 @@
 using AkmCRM.Application.Common;
 using AkmCRM.Application.Features.Advances;
 using AkmCRM.Application.Features.Auth;
+using AkmCRM.Application.Features.Notifications;
 using AkmCRM.Application.Features.Permits;
 using AkmCRM.Domain.Entities;
 using AkmCRM.Domain.Enums;
@@ -109,4 +110,20 @@ public class PasswordTests
         Assert.True(PasswordService.Verify(user, "Şifre!9x"));
         Assert.False(PasswordService.Verify(user, "şifre!9x"));
     }
+}
+
+public class ReminderTests
+{
+    [Theory]
+    [InlineData("1990-12-03", "2026-12-03", true)]
+    [InlineData("1990-12-04", "2026-12-03", false)]
+    [InlineData("1990-11-03", "2026-12-03", false)]
+    [InlineData("1992-02-29", "2027-02-28", true)]
+    [InlineData("1992-02-29", "2028-02-28", false)]
+    [InlineData("1992-02-29", "2028-02-29", true)]
+    public void Anniversary(string date, string today, bool expected) =>
+        Assert.Equal(expected, ReminderService.IsAnniversary(DateTime.Parse(date), DateTime.Parse(today)));
+
+    [Fact]
+    public void Date_key() => Assert.Equal(20261203, ReminderService.DateKey(new DateTime(2026, 12, 3)));
 }
