@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, Bell, Cake, CalendarClock, CalendarDays, FileClock, FileWarning, HandCoins, LifeBuoy, PartyPopper, ReceiptText, ShoppingBasket, type LucideIcon } from 'lucide-react'
+import { Award, Bell, Cake, CalendarClock, CalendarDays, FileClock, FileWarning, HandCoins, LifeBuoy, PartyPopper, ReceiptText, ShieldAlert, ShoppingBasket, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, type Page } from '../lib/api'
@@ -21,7 +21,7 @@ export interface Notification {
 /** Anahtarlar sunucudaki NotificationType ile aynıdır. */
 const icons: Record<string, LucideIcon> = { TicketAssigned: LifeBuoy, Permit: CalendarDays, Cost: ReceiptText, Advance: HandCoins, Demand: ShoppingBasket, EmployeeOfTheMonth: Award,
   DocumentExpiring: FileClock, DocumentExpired: FileWarning, PendingPermits: CalendarClock, PendingCosts: ReceiptText, PendingAdvances: HandCoins, Birthday: Cake, WorkAnniversary: PartyPopper,
-  PermitRequested: CalendarDays, CostRequested: ReceiptText, AdvanceRequested: HandCoins, DemandRequested: ShoppingBasket,
+  PermitRequested: CalendarDays, CostRequested: ReceiptText, AdvanceRequested: HandCoins, DemandRequested: ShoppingBasket, AccountLocked: ShieldAlert,
 }
 const invalidate = ['notifications']
 

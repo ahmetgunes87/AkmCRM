@@ -96,8 +96,10 @@ public class AdvanceRuleTests
 public class PasswordTests
 {
     [Theory]
-    [InlineData("Guclu!9x", true)]
-    [InlineData("Akm2026!a", true)]
+    [InlineData("Guclu!9xYz", true)]
+    [InlineData("Akm2026!abc", true)]
+    [InlineData("Guclu!9x", false)] // 8 karakter: en az 10 olmalı
+    [InlineData("Akm2026!a", false)] // 9 karakter
     [InlineData("kisa1!", false)]
     public void Policy(string password, bool valid) => Assert.Equal(valid, PasswordPolicy.IsValid(password));
 

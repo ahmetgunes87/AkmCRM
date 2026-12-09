@@ -3,7 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Empty, Spinner } from './components/ui'
 import { useAuth, type Permission } from './lib/auth'
-import { AccountPage as Account } from './pages/Account'
+import { AccountPage as Account, ForcedPasswordChange } from './pages/Account'
 import { LoginPage, ResetPasswordPage } from './pages/Login'
 
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(async () => ({ default: (await load())[name] }))
@@ -49,6 +49,7 @@ export function App() {
   if (pathname === '/reset-password') return <ResetPasswordPage />
   if (!ready) return <div className="flex min-h-dvh items-center justify-center"><Spinner /></div>
   if (!user) return <LoginPage />
+  if (user.mustChangePassword) return <ForcedPasswordChange />
 
   const guard = (any: Permission[] | 'admin', element: ReactNode) => <Guard any={any}>{element}</Guard>
   return (

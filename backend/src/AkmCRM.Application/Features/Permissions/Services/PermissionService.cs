@@ -24,6 +24,7 @@ public class PermissionService(IUserRepository users, IMemoryCache cache)
             .Select(x => new
             {
                 x.IsActive,
+                x.MustChangePassword,
                 Roles = x.UserRoles.Select(r => r.Role.Name).ToList(),
                 Template = x.UserRoles.SelectMany(r => r.Role.RoleOperationClaims.Select(c => c.OperationClaim.Name)).ToList(),
                 Overrides = x.UserOperationClaims.Select(c => new { c.OperationClaim.Name, c.IsGranted }).ToList(),
@@ -36,7 +37,8 @@ public class PermissionService(IUserRepository users, IMemoryCache cache)
             : new EffectivePermissions(
                 data.IsActive,
                 data.Roles.Contains(RoleNames.Admin),
-                Combine(data.Template, data.Overrides.Select(x => (x.Name, x.IsGranted)))
+                Combine(data.Template, data.Overrides.Select(x => (x.Name, x.IsGranted))),
+                data.MustChangePassword
             );
         cache.Set(key, result, Lifetime);
         return result;

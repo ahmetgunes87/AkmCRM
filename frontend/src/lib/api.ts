@@ -17,6 +17,8 @@ export interface AuthUser {
   otpEnabled: boolean
   roles: string[]
   permissions: string[]
+  /** Parolayı Admin belirledi: kullanıcı kendi parolasını belirleyene kadar başka ekran açılmaz. */
+  mustChangePassword: boolean
 }
 
 export interface AuthResponse {
@@ -123,7 +125,7 @@ export const api = {
   get: <T>(path: string, params?: Params) => json<T>('GET', path + toQuery(params)),
   post: <T = unknown>(path: string, body?: unknown) => json<T>('POST', path, body),
   put: <T = unknown>(path: string, body?: unknown) => json<T>('PUT', path, body),
-  delete: (path: string) => json<void>('DELETE', path),
+  delete: <T = void>(path: string) => json<T>('DELETE', path),
   blob: async (path: string) => (await send('GET', path)).blob(),
 }
 

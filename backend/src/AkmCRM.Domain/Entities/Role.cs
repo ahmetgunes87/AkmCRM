@@ -55,4 +55,13 @@ public class RefreshToken : NArchitecture.Core.Security.Entities.RefreshToken<Gu
 {
     /// <summary>"Beni hatırla": çerez tarayıcı kapandığında da kalır.</summary>
     public bool IsPersistent { get; set; }
+
+    /// <summary>Oturum kimliği: girişte oluşur, token yenilendikçe yeni kayda taşınır. Erişim jetonunda "sid" olarak bulunur.</summary>
+    public Guid SessionId { get; set; }
+
+    /// <summary>Oturumun açıldığı an (Türkiye saati); yenilemelerde korunur.</summary>
+    public DateTime? SessionStartedDate { get; set; }
+
+    /// <summary>Tarayıcının User-Agent bilgisi (oturum listesinde cihaz adı için).</summary>
+    public string? UserAgent { get; set; }
 }

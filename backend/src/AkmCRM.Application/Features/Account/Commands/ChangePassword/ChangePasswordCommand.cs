@@ -1,4 +1,5 @@
 using AkmCRM.Application.Features.Auth;
+using AkmCRM.Application.Features.Permissions;
 
 namespace AkmCRM.Application.Features.Account.Commands;
 
@@ -18,7 +19,7 @@ public class ChangePasswordCommand : IRequest, ISecuredRequest
         }
     }
 
-    public class Handler(IUserRepository users, ICurrentUser currentUser, AuthTokenService tokens, IAuditLogger audit)
+    public class Handler(IUserRepository users, ICurrentUser currentUser, AuthTokenService tokens, PermissionService permissions, IAuditLogger audit)
         : IRequestHandler<ChangePasswordCommand>
     {
         public async Task Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
@@ -27,9 +28,11 @@ public class ChangePasswordCommand : IRequest, ISecuredRequest
             if (!PasswordService.Verify(user, request.CurrentPassword))
                 throw new BusinessException("Mevcut parolanızı hatalı girdiniz!");
             PasswordService.Set(user, request.NewPassword);
+            user.MustChangePassword = false;
             user.UpdateUserId = currentUser.Id;
             await users.UpdateAsync(user, cancellationToken);
             await tokens.RevokeAllAsync(user.Id, "Parola değişti", cancellationToken);
+            permissions.Invalidate();
             await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı parolasını güncelledi.", cancellationToken: cancellationToken);
         }
     }

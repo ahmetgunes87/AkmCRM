@@ -16,7 +16,7 @@ public class LoginCommand : IRequest<LoginResult>
         }
     }
 
-    public class Handler(IUserRepository userRepository, AuthTokenService tokens, OtpService otp, IAuditLogger audit)
+    public class Handler(IUserRepository userRepository, AuthTokenService tokens, OtpService otp, LoginLockout lockout, IAuditLogger audit)
         : IRequestHandler<LoginCommand, LoginResult>
     {
         public async Task<LoginResult> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -25,8 +25,14 @@ public class LoginCommand : IRequest<LoginResult>
             User? user = await userRepository.GetAsync(x => x.Email == email && x.DeletedDate == null, enableTracking: false, cancellationToken: cancellationToken);
             if (user is null)
                 throw await FailAsync(null, $"{(email.Length > 100 ? email[..100] : email)} ile giriş denendi: kayıtlı kullanıcı yok.", "Email veya parola hatalı.");
+            // Kilitliyken parola denenmez: doğru parolayı tahmin etmek de kilidi açmaz.
+            if (LoginLockout.IsLocked(user))
+                throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: hesap kilitli.", LoginLockout.LockedMessage(user.LockoutEndDate!.Value));
             if (!PasswordService.Verify(user, request.Login.Password))
-                throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: parola hatalı.", "Email veya parola hatalı.");
+            {
+                DateTime? locked = await lockout.RegisterFailureAsync(user, cancellationToken);
+                throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: parola hatalı.", locked is { } until ? LoginLockout.LockedMessage(until) : "Email veya parola hatalı.");
+            }
             if (!user.IsActive)
                 throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: hesap pasif.", "Hesabınız pasif durumdadır! Sistem yöneticinizle iletişime geçin.");
 
@@ -36,9 +42,13 @@ public class LoginCommand : IRequest<LoginResult>
                     return new LoginResult(null);
                 OtpAuthenticator authenticator = (await otp.FindAsync(user.Id, cancellationToken)).EnsureFound("Doğrulama kurulumu");
                 if (!await otp.VerifyAsync(authenticator, request.Login.AuthenticatorCode, cancellationToken))
-                    throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: doğrulama kodu hatalı.", "Doğrulama kodu hatalı.");
+                {
+                    DateTime? locked = await lockout.RegisterFailureAsync(user, cancellationToken);
+                    throw await FailAsync(user.Id, "adlı kullanıcının giriş denemesi başarısız: doğrulama kodu hatalı.", locked is { } until ? LoginLockout.LockedMessage(until) : "Doğrulama kodu hatalı.");
+                }
             }
 
+            await lockout.ResetAsync(user, cancellationToken);
             AuthResult result;
             try
             {

@@ -1,3 +1,4 @@
+using AkmCRM.Application.Features.Account.Sessions;
 using AkmCRM.Application.Features.Users.Commands;
 using AkmCRM.Application.Features.Users.Queries;
 using Microsoft.AspNetCore.Mvc;
@@ -32,6 +33,20 @@ public class UsersController : BaseController
     /// <summary>Seçilen kayıtları toplu aktif/pasif yapar; değişen kayıt sayısını döner.</summary>
     [HttpPut("status")]
     public Task<IActionResult> SetStatus(SetUsersStatusCommand command) => Ok(command);
+
+    /// <summary>Hatalı denemeler nedeniyle kilitlenen hesabın kilidini kaldırır.</summary>
+    [HttpPost("{id:int}/unlock")]
+    public Task<IActionResult> Unlock(int id) => NoContent(new UnlockUserCommand { Id = id });
+
+    [HttpGet("{id:int}/sessions")]
+    public Task<IActionResult> Sessions(int id) => Ok(new GetUserSessionsQuery { UserId = id });
+
+    /// <summary>Kullanıcının tüm oturumlarını kapatır (yalnızca Admin).</summary>
+    [HttpDelete("{id:int}/sessions")]
+    public Task<IActionResult> RevokeSessions(int id) => Ok(new RevokeUserSessionsCommand { UserId = id });
+
+    [HttpDelete("{id:int}/sessions/{sessionId:guid}")]
+    public Task<IActionResult> RevokeSession(int id, Guid sessionId) => Ok(new RevokeUserSessionsCommand { UserId = id, SessionId = sessionId });
 
     [HttpGet("{id:int}/detail")]
     public Task<IActionResult> GetDetail(int id) => Ok(new GetUserDetailQuery { UserId = id });

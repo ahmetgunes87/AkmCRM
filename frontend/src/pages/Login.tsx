@@ -148,7 +148,7 @@ export function ResetPasswordPage() {
       <h1 className="text-2xl font-semibold tracking-tight">Yeni parola belirleyin</h1>
       <p className="mt-2 text-sm text-muted">Kaydettiğinizde diğer cihazlardaki oturumlarınız kapatılır.</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
-        <PasswordField form={form} name="newPassword" label="Yeni parola" required autoComplete="new-password" hint="En az 6 karakter; büyük ve küçük harf, rakam ve özel karakter içermeli." />
+        <PasswordField form={form} name="newPassword" label="Yeni parola" required autoComplete="new-password" hint="En az 10 karakter; büyük ve küçük harf, rakam ve özel karakter içermeli." />
         <PasswordField form={form} name="repeat" label="Yeni parola (tekrar)" required autoComplete="new-password" rules={{ validate: (value) => value === form.getValues('newPassword') || 'Parolalar eşleşmiyor.' }} />
         <Button type="submit" loading={submitting} className="w-full">Parolayı kaydet</Button>
       </form>

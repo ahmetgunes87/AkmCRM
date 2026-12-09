@@ -15,7 +15,7 @@ public class CreateUserCommand : IRequest<int>, ISecuredRequest
         public Validator()
         {
             RuleFor(x => x.Email).NotEmpty().Length(5, 50).EmailAddress();
-            RuleFor(x => x.Password).NotEmpty().Length(6, PasswordPolicy.MaxLength);
+            RuleFor(x => x.Password).NotEmpty().Must(PasswordPolicy.IsValid).WithMessage(PasswordPolicy.Message);
             RuleFor(x => x.FullName).NotEmpty().Length(3, 50);
         }
     }
@@ -32,6 +32,7 @@ public class CreateUserCommand : IRequest<int>, ISecuredRequest
                 Email = request.Email.Trim(),
                 IsActive = request.IsActive,
                 CreateUserId = currentUser.Id,
+                MustChangePassword = true,
             };
             PasswordService.Set(user, request.Password);
             await users.AddAsync(user, cancellationToken);

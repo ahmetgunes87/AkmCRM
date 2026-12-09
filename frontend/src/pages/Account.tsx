@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { toast } from 'sonner'
 import { FileField, FormActions, PasswordField, TextField, useApiForm } from '../components/form'
 import { OtpSettings } from '../components/OtpSettings'
+import { SessionsPanel } from '../components/Sessions'
 import { Avatar, Card, Details, Empty, ErrorState, PageHeader, Spinner, Tabs } from '../components/ui'
 import { api, toFormData, type AuthUser } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -21,7 +22,7 @@ export function ChangePasswordForm() {
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <PasswordField form={form} name="currentPassword" label="Mevcut parola" required autoComplete="current-password" />
       <PasswordField form={form} name="newPassword" label="Yeni parola" required autoComplete="new-password"
-        hint="En az 6 karakter; büyük ve küçük harf, rakam ve özel karakter içermeli." />
+        hint="En az 10 karakter; büyük ve küçük harf, rakam ve özel karakter içermeli." />
       <PasswordField form={form} name="repeat" label="Yeni parola (tekrar)" required autoComplete="new-password"
         rules={{ validate: (value) => value === form.getValues('newPassword') || 'Parolalar eşleşmiyor.' }} />
       <FormActions submitting={submitting} label="Parolayı güncelle" />
@@ -69,18 +70,36 @@ function PersonalInformation() {
   )
 }
 
+/** Admin'in belirlediği parolayla giren kullanıcı, kendi parolasını belirlemeden uygulamayı kullanamaz. */
+export function ForcedPasswordChange() {
+  const { user, logout } = useAuth()
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-canvas p-4">
+      <Card className="w-full max-w-md p-6 sm:p-8">
+        <h1 className="text-xl font-semibold tracking-tight">Kendi parolanızı belirleyin</h1>
+        <p className="mt-1.5 mb-6 text-sm text-muted">
+          Merhaba {user!.fullName}. Parolanız yönetici tarafından belirlendi. Devam etmek için mevcut parolanızı ve kendinize ait yeni bir parola girin.
+        </p>
+        <ChangePasswordForm />
+        <button type="button" className="mt-5 text-sm text-muted hover:text-ink" onClick={() => void logout()}>Çıkış yap</button>
+      </Card>
+    </div>
+  )
+}
+
 export function AccountPage() {
   const { user } = useAuth()
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-3xl">
       <PageHeader title="Hesabım" />
-      <Tabs items={[{ to: '/account', label: 'Üyelik bilgilerim' }, { to: '/account/personal', label: 'Kişisel bilgilerim' }, { to: '/account/password', label: 'Parola güncelle' }, { to: '/account/otp', label: 'İki aşamalı doğrulama' }]} />
+      <Tabs items={[{ to: '/account', label: 'Üyelik bilgilerim' }, { to: '/account/personal', label: 'Kişisel bilgilerim' }, { to: '/account/password', label: 'Parola güncelle' }, { to: '/account/otp', label: 'İki aşamalı doğrulama' }, { to: '/account/sessions', label: 'Oturumlarım' }]} />
       <Card className="p-5 sm:p-6">
         <Routes>
           <Route index element={<ProfileForm user={user!} />} />
           <Route path="personal" element={<PersonalInformation />} />
           <Route path="password" element={<ChangePasswordForm />} />
           <Route path="otp" element={<OtpSettings />} />
+          <Route path="sessions" element={<SessionsPanel path="/account/sessions" />} />
           <Route path="*" element={<Navigate to="/account" replace />} />
         </Routes>
       </Card>

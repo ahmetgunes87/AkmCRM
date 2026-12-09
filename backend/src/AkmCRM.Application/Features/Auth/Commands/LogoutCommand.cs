@@ -20,6 +20,7 @@ public class LogoutCommand : IRequest
             current.RevokedByIp = tokens.IpAddress;
             current.ReasonRevoked = "Çıkış yapıldı";
             await refreshTokenRepository.UpdateAsync(current, cancellationToken);
+            tokens.MarkRevoked(current.SessionId);
             await audit.AddAsync(LogOperations.Logout, LogModules.Session, "adlı kullanıcı sistemden çıkış yaptı.", current.UserId, cancellationToken);
         }
     }

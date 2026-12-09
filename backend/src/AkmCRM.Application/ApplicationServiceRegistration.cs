@@ -35,6 +35,8 @@ public static class ApplicationServiceRegistration
         services.AddMemoryCache();
         services.AddScoped<PermissionService>();
         services.AddScoped<AuthTokenService>();
+        services.AddScoped<LoginLockout>();
+        services.AddSingleton<SessionRevocations>();
         services.AddScoped<RequestNotifier>();
         services.AddScoped<AuditLabels>();
         services.AddScoped<NotificationService>();

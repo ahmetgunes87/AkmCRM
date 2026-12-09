@@ -23,4 +23,7 @@ public enum NotificationType : byte
     CostRequested = 15,
     AdvanceRequested = 16,
     DemandRequested = 17,
+
+    // Güvenlik
+    AccountLocked = 18,
 }

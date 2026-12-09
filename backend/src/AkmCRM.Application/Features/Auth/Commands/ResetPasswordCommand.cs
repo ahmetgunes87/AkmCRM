@@ -1,3 +1,5 @@
+using AkmCRM.Application.Features.Permissions;
+
 namespace AkmCRM.Application.Features.Auth.Commands;
 
 public class ResetPasswordCommand : IRequest, ITransactionalRequest
@@ -12,7 +14,7 @@ public class ResetPasswordCommand : IRequest, ITransactionalRequest
         public Validator() => RuleFor(x => x.NewPassword).NotEmpty().Must(PasswordPolicy.IsValid).WithMessage(PasswordPolicy.Message);
     }
 
-    public class Handler(IUserRepository users, PasswordResetService reset, AuthTokenService tokens, IEmailQueue queue, IAuditLogger audit)
+    public class Handler(IUserRepository users, PasswordResetService reset, AuthTokenService tokens, PermissionService permissions, IEmailQueue queue, IAuditLogger audit)
         : IRequestHandler<ResetPasswordCommand>
     {
         public async Task Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
@@ -22,10 +24,14 @@ public class ResetPasswordCommand : IRequest, ITransactionalRequest
             if (user is null)
                 throw new BusinessException(InvalidLink);
             PasswordService.Set(user, request.NewPassword);
+            // E-postadaki bağlantıyla kendi belirlediği parola: değiştirme zorunluluğu ve kilit kalkar.
+            user.MustChangePassword = false;
+            LoginLockout.Clear(user);
             user.UpdateUserId = user.Id;
             await users.UpdateAsync(user, cancellationToken);
             await reset.InvalidateAsync(user.Id, cancellationToken);
             await tokens.RevokeAllAsync(user.Id, "Parola sıfırlandı", cancellationToken);
+            permissions.Invalidate();
             await audit.AddAsync(LogOperations.Update, LogModules.Account, "adlı kullanıcı parolasını e-posta bağlantısıyla sıfırladı.", user.Id, cancellationToken);
             queue.Enqueue(
                 new EmailMessage(

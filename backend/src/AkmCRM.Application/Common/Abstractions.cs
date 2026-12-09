@@ -7,6 +7,9 @@ public interface ICurrentUser
     int Id { get; }
     bool IsAdmin { get; }
 
+    /// <summary>İsteği yapan oturumun kimliği (erişim jetonundaki oturum claim'i).</summary>
+    Guid? SessionId { get; }
+
     /// <summary>Yetkiye sahip veya Admin.</summary>
     bool Has(string operationClaim);
 }

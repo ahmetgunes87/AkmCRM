@@ -19,7 +19,7 @@ public class UpdateUserCommand : IRequest, ISecuredRequest
         public Validator()
         {
             RuleFor(x => x.Email).NotEmpty().Length(5, 50).EmailAddress();
-            RuleFor(x => x.Password).Length(6, PasswordPolicy.MaxLength).When(x => !string.IsNullOrEmpty(x.Password));
+            RuleFor(x => x.Password).Must(PasswordPolicy.IsValid).WithMessage(PasswordPolicy.Message).When(x => !string.IsNullOrEmpty(x.Password));
             RuleFor(x => x.FullName).NotEmpty().Length(3, 50);
         }
     }
@@ -40,7 +40,12 @@ public class UpdateUserCommand : IRequest, ISecuredRequest
             user.IsActive = request.IsActive;
             user.UpdateUserId = currentUser.Id;
             if (!string.IsNullOrEmpty(request.Password))
+            {
                 PasswordService.Set(user, request.Password);
+                // Başkasının parolasını belirleyen Admin onu bilir: kullanıcı ilk girişte değiştirir. Yeni parola kilidi de kaldırır.
+                user.MustChangePassword = user.Id != currentUser.Id;
+                LoginLockout.Clear(user);
+            }
             await users.UpdateAsync(user, cancellationToken);
             if (!user.IsActive || !string.IsNullOrEmpty(request.Password))
                 await tokens.RevokeAllAsync(user.Id, "Hesap güncellendi", cancellationToken);

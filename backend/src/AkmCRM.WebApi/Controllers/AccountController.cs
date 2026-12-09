@@ -1,5 +1,6 @@
 using AkmCRM.Application.Features.Account;
 using AkmCRM.Application.Features.Account.Commands;
+using AkmCRM.Application.Features.Account.Sessions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -30,4 +31,14 @@ public class AccountController : BaseController
 
     [HttpPut("password")]
     public Task<IActionResult> ChangePassword(ChangePasswordCommand command) => NoContent(command);
+
+    [HttpGet("sessions")]
+    public Task<IActionResult> Sessions() => Ok(new GetMySessionsQuery());
+
+    /// <summary>Bu cihaz dışındaki tüm oturumları kapatır; kapatılan sayıyı döner.</summary>
+    [HttpDelete("sessions")]
+    public Task<IActionResult> RevokeOtherSessions() => Ok(new RevokeMySessionsCommand());
+
+    [HttpDelete("sessions/{sessionId:guid}")]
+    public Task<IActionResult> RevokeSession(Guid sessionId) => Ok(new RevokeMySessionsCommand { SessionId = sessionId });
 }

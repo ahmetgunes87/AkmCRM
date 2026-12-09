@@ -123,6 +123,10 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         builder.HasUser(nameof(RefreshToken.UserId));
         // Bu alan eklenmeden önce açılmış oturumlar kalıcıydı.
         builder.Property(x => x.IsPersistent).HasDefaultValue(true).HasSentinel(true);
+        // Bu alan eklenmeden önce açılmış her oturum ayrı sayılır.
+        builder.Property(x => x.SessionId).HasDefaultValueSql("NEWID()");
+        builder.Property(x => x.UserAgent).HasMaxLength(300);
+        builder.HasIndex(x => x.SessionId);
     }
 }
 

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using AkmCRM.Application;
@@ -29,14 +28,13 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureIn
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 IConfiguration configuration = builder.Configuration;
 
-NArchitecture.Core.Security.JWT.TokenOptions tokenOptions =
-    configuration.GetSection("TokenOptions").Get<NArchitecture.Core.Security.JWT.TokenOptions>()
+TokenOptions tokenOptions =
+    configuration.GetSection("TokenOptions").Get<TokenOptions>()
     ?? throw new InvalidOperationException("TokenOptions tanımlı değil.");
-if (string.IsNullOrWhiteSpace(tokenOptions.SecurityKey) && builder.Environment.IsDevelopment())
-    // Geliştirmede anahtar verilmezse her açılışta rastgele üretilir (oturum, yenileme çerezi ile devam eder).
-    tokenOptions.SecurityKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-if (tokenOptions.SecurityKey.Length < 64)
-    throw new InvalidOperationException("TokenOptions:SecurityKey en az 64 karakter olmalıdır (ortam değişkeni: TokenOptions__SecurityKey).");
+// İmza anahtarı geliştirmede user-secrets'ta, canlıda ortam değişkenindedir; yoksa uygulama açılmaz.
+if (string.IsNullOrWhiteSpace(tokenOptions.SecurityKey) || tokenOptions.SecurityKey.Length < 64)
+    throw new InvalidOperationException(
+        "TokenOptions:SecurityKey tanımlı değil ya da 64 karakterden kısa (geliştirme: dotnet user-secrets set TokenOptions:SecurityKey <anahtar>, canlı: TokenOptions__SecurityKey ortam değişkeni).");
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddApplicationServices();
@@ -139,6 +137,24 @@ app.Use((context, next) =>
         return next(context);
     context.Response.StatusCode = StatusCodes.Status401Unauthorized;
     return Task.CompletedTask;
+});
+// Parolası Admin tarafından belirlenen kullanıcı, kendi parolasını belirleyene kadar yalnızca parola değiştirme ve oturum işlemlerini yapabilir.
+app.Use(async (context, next) =>
+{
+    PathString path = context.Request.Path;
+    bool blocked =
+        context.User.HasClaim(x => x.Type == PermissionClaimsTransformation.PasswordChangeRequired)
+        && path.StartsWithSegments("/api")
+        && !path.StartsWithSegments("/api/auth")
+        && !path.StartsWithSegments("/api/account/me")
+        && !path.StartsWithSegments("/api/account/password");
+    if (!blocked)
+    {
+        await next(context);
+        return;
+    }
+    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+    await context.Response.WriteAsJsonAsync(new { status = 403, detail = "Devam etmek için önce kendi parolanızı belirleyin." });
 });
 app.UseMiddleware<AkmExceptionMiddleware>();
 app.UseAuthorization();
