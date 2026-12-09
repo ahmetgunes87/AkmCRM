@@ -53,6 +53,10 @@ Yeni modül eklemek için `PermissionCatalog` listesinin **sonuna** ekleyin, `XO
 
 ## Yayına alma
 
+`master`'a her gönderimde GitHub Actions (`.github/workflows/deploy.yml`) testleri çalıştırır, arayüzü ve API'yi derler ve çalışır paketi `deploy` branch'ine yazar. Paket self-contained (win-x64) olduğu için sunucuda .NET kurulu olması gerekmez; IIS'te ASP.NET Core Module bulunmalıdır. Plesk Git bu branch'i site klasörüne çeker. Veritabanı otomatik güncellenmez: her çalıştırmanın "migrate-sql" çıktısındaki betik yalnızca eksik migration'ları uygular, yedek aldıktan sonra çalıştırın.
+
+Elle derlemek için:
+
 ```powershell
 cd frontend; npm ci; npm run build
 cd ../backend; dotnet publish src/AkmCRM.WebApi -c Release -o ../publish

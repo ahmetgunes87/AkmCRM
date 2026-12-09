@@ -1,0 +1,90 @@
+# master'a her gönderimde arayüzü ve API'yi derler, testleri çalıştırır ve çalışır hâli
+# "deploy" branch'ine yazar. Plesk bu branch'i sunucudaki site klasörüne çeker.
+# Gizli ayarlar bu çıktıda yoktur; sunucuda ayrıca verilir.
+name: Yayın paketi
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Arayüz derlemesi
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - name: Testler
+        working-directory: backend
+        run: dotnet test --nologo -v q
+
+      # Sunucuda .NET kurulu olması gerekmesin diye çalışma ortamı pakete dahil edilir (self-contained).
+      - name: API yayın derlemesi
+        working-directory: backend
+        run: |
+          dotnet publish src/AkmCRM.WebApi -c Release -r win-x64 --self-contained -p:PublishReadyToRun=false -o "$GITHUB_WORKSPACE/out"
+          rm -f "$GITHUB_WORKSPACE/out/appsettings.Development.json"
+          cp -r "$GITHUB_WORKSPACE/frontend/dist" "$GITHUB_WORKSPACE/out/wwwroot"
+
+      # Veritabanını güncellemek için: hangi migration'lar eksikse yalnızca onları uygulayan betik.
+      - name: Veritabanı betiği
+        working-directory: backend
+        run: |
+          dotnet tool restore
+          dotnet ef migrations script --idempotent -p src/AkmCRM.Persistence -o "$GITHUB_WORKSPACE/migrate.sql"
+
+      - name: Veritabanı betiğini sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: migrate-sql
+          path: migrate.sql
+          retention-days: 90
+
+      - name: deploy branch'ine yaz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin deploy > /dev/null; then
+            git fetch --depth 1 origin deploy
+            git worktree add deploy-tree FETCH_HEAD
+          else
+            git worktree add --detach deploy-tree
+            git -C deploy-tree checkout --orphan deploy-new
+            git -C deploy-tree rm -rfq .
+          fi
+          # Eski dosyaları temizle (.git hariç), yeni paketi kopyala.
+          find deploy-tree -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r out/. deploy-tree/
+          cd deploy-tree
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+            exit 0
+          fi
+          git commit -q -m "Yayın: ${GITHUB_SHA::7} - $(git -C .. log -1 --format=%s | head -c 100)"
+          git push origin HEAD:refs/heads/deploy
