@@ -55,6 +55,24 @@ Yeni modül eklemek için `PermissionCatalog` listesinin **sonuna** ekleyin, `XO
 
 `master`'a her gönderimde GitHub Actions (`.github/workflows/deploy.yml`) testleri çalıştırır, arayüzü ve API'yi derler ve çalışır paketi `deploy` branch'ine yazar. Paket self-contained (win-x64) olduğu için sunucuda .NET kurulu olması gerekmez; IIS'te ASP.NET Core Module bulunmalıdır. Plesk Git bu branch'i site klasörüne çeker. Veritabanı otomatik güncellenmez: her çalıştırmanın "migrate-sql" çıktısındaki betik yalnızca eksik migration'ları uygular, yedek aldıktan sonra çalıştırın.
 
+### Plesk'te dağıtım rutini
+
+Uygulama IIS'te çalışırken `.exe`/`.dll` dosyalarını kilitler; Plesk bu durumda dosyaları güncelleyemez (hata vermeden eski sürüm kalır). Her dağıtımda:
+
+1. Yeni sürüm veritabanı değişikliği içeriyorsa önce veritabanını yedekleyin ve GitHub → Actions → son çalıştırma → Artifacts → `migrate-sql` betiğini çalıştırın.
+2. Sitenin kökünde (web.config'in yanında) `_app_offline.htm` dosyasının adını `app_offline.htm` yapın. IIS uygulamayı durdurur, kullanıcılar bakım sayfasını görür.
+3. Plesk → Git → **Pull now**, ardından **Deploy now**.
+4. Dosyanın adını yeniden `_app_offline.htm` yapın; uygulama açılır.
+5. Kontrol: Dosya Yöneticisi'nde `AkmCRM.WebApi.dll` dosyasının tarihi dağıtım saatini göstermeli.
+
+Bakım sayfası depoda [`deploy/app_offline.htm`](deploy/app_offline.htm) olarak durur (yayın paketine girmez); sunucuya bir kez yüklenir. Kendi içinde bağımsızdır, 30 saniyede bir sayfayı yeniler.
+
+Sunucuda bir kez yapılanlar:
+
+- `web.config` WebDAV'ı kapatır; açık kalırsa IIS, PUT/DELETE isteklerini (güncelleme, silme) 405 ile reddeder. Plesk'te sitenin ASP.NET ayarları değiştirilirse bu satırların durduğunu kontrol edin.
+- Gizli ayarlar sitenin kökündeki `appsettings.Production.json` dosyasındadır (git dışı, dağıtımda değişmez).
+- Yüklenen dosyalar sitenin kökündeki `uploads` klasöründedir; `wwwroot` içine konmamalıdır (orada giriş yapmadan indirilebilir). Uygulama havuzu kullanıcısının bu klasöre yazma izni olmalıdır.
+
 Elle derlemek için:
 
 ```powershell
@@ -63,7 +81,7 @@ cd ../backend; dotnet publish src/AkmCRM.WebApi -c Release -o ../publish
 Copy-Item ../frontend/dist ../publish/wwwroot -Recurse
 ```
 
-Arayüz ve API aynı adresten sunulur. user-secrets yalnızca geliştirmede okunur; sunucuda aşağıdaki ortam değişkenleri tanımlanmalıdır. Bu değerleri depodaki `appsettings.json` dosyasına yazmayın:
+Arayüz ve API aynı adresten sunulur. user-secrets yalnızca geliştirmede okunur; sunucuda aşağıdaki ayarlar ortam değişkeni ya da `appsettings.Production.json` ile verilmelidir (değişken adlarındaki `__`, JSON'da iç içe nesnedir). Bu değerleri depodaki `appsettings.json` dosyasına yazmayın:
 
 | Değişken | Açıklama |
 |---|---|
